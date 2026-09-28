@@ -11,6 +11,7 @@
 // so the trackpad always appears as a separate zone beneath the game.
 const SETTINGS = {
   TRACKPAD_INSIDE: false,
+  TRACKPAD_ENABLED: true,
 };
 
 // ─── BASE DESIGN DIMENSIONS ───────────────────────────────────────────────────
@@ -126,6 +127,7 @@ function applyLayout() {
       'cursor:crosshair',
       'z-index:10',
       'touch-action:none',
+      `display:${SETTINGS.TRACKPAD_ENABLED ? '' : 'none'}`
     ].join(';');
 
     // HUD bar pinned to bottom of frame
@@ -136,9 +138,6 @@ function applyLayout() {
         `bottom:${Math.max(4, window.innerHeight - offsetY - scaledFrameH - HUD_H * scale)}px`,
         `width:${scaledFrameW}px`,
         `font-size:${Math.max(10, 14 * scale)}px`,
-        'display:flex',
-        'justify-content:space-between',
-        'z-index:20',
       ].join(';');
     }
     const _bossbar = document.getElementById('bossbar');
@@ -159,16 +158,17 @@ function applyLayout() {
     ].join(';');
 
     _pad.style.cssText = [
-      `width:${BASE_FRAME_W}px`,
-      `height:${BASE_FRAME_H * TRACKPAD_RATIO}px`,
-      `transform:scale(${scale})`,
-      'transform-origin:top center',
-      `margin-bottom:${scaledPadH - BASE_FRAME_H * TRACKPAD_RATIO}px`,
-      'border:2px dashed #555',
-      'background:#1a1a1a',
-      'cursor:crosshair',
-      'touch-action:none',
-    ].join(';');
+  `width:${BASE_FRAME_W}px`,
+  `height:${BASE_FRAME_H * TRACKPAD_RATIO}px`,
+  `transform:scale(${scale})`,
+  'transform-origin:top center',
+  `margin-bottom:${scaledPadH - BASE_FRAME_H * TRACKPAD_RATIO}px`,
+  'border:2px dashed #555',
+  'background:#1a1a1a',
+  'cursor:crosshair',
+  'touch-action:none',
+  `display:${SETTINGS.TRACKPAD_ENABLED ? '' : 'none'}`
+].join(';');
 
     if (_data) {
       _data.style.cssText = [
@@ -183,7 +183,7 @@ function applyLayout() {
     if (_bossbar) _bossbar.style.width = scaledFrameW + 'px';
 
     // Center the whole body stack
-    document.body.style.paddingTop = offsetY + 'px';
+    document.body.style.paddingTop = '0';
   }
 }
 

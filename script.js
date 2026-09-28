@@ -7,6 +7,7 @@ const BULLET_SIZE         = 8;
 const ENEMY_BULLET_SPEED  = 2.5;
 const GOLDEN_HEARTS_MAX   = 3;   // revival charges cap — see Golden Heart drops
 const BOMB_START_COUNT    = 3;   // placeholder bomb economy — see triggerBomb()
+const BOMB_COOLDOWN_MS    = 5000; // time before another bomb can be used after one ends
 const bossBarEl    = document.getElementById('bossbar');
 const bossBarFill  = document.getElementById('bossbar-fill');
 const bossBarName  = document.getElementById('bossbar-name');
@@ -20,6 +21,97 @@ function sfx(name) {
 }
 function bgm(track) {
   if (typeof AudioManager !== 'undefined') AudioManager.playBGM(track);
+}
+// ─── VFX PLACEHOLDER SYSTEM ───────────────────────────────────────────────────
+// Visual effects are intentionally empty for now.
+// Gameplay can call vfx(name, data) safely before actual effects are designed.
+
+const VFX_EVENTS = new Set([
+  // Combat
+  'player_shoot',
+  'bullet_hit',
+  'enemy_hit',
+  'enemy_death',
+  'player_hit',
+  'player_death',
+
+  // Enemy / Boss
+  'enemy_spawn',
+  'boss_warning',
+  'boss_enter',
+  'boss_hit',
+  'boss_phase',
+  'boss_death',
+
+  // Items
+  'pickup',
+  'golden_heart',
+  'barrier_break',
+  'player_revive',
+
+  // Bomb
+  'bomb',
+  'yukari_bomb_start',
+  'yukari_eye_appear',
+  'yukari_eye_open',
+  'yukari_bomb_hit',
+  'yukari_bomb_end',
+  'youmu_bomb_start',
+  'youmu_slash_barrage',
+  'youmu_final_slash',
+  'youmu_bomb_hit',
+  'youmu_bomb_end',
+  'reisen_bomb_start',
+  'reisen_lockon',
+  'reisen_launch',
+  'reisen_bomb_hit',
+  'reisen_bomb_end',
+
+  // Stage / Game
+  'wave_clear',
+  'stage_start',
+  'game_over',
+  'victory',
+
+  // UI
+  'ui_click',
+  'ui_confirm',
+  'ui_back',
+  'pause',
+]);
+
+const VFXManager = {
+
+  enabled: true,
+
+  play(name, data = {}) {
+    if (!this.enabled) return;
+
+    if (!VFX_EVENTS.has(name)) {
+      console.warn(`[vfx] Unknown event: ${name}`);
+      return;
+    }
+
+    // Placeholder only.
+    //
+    // data may contain:
+    //   x, y
+    //   color
+    //   characterId
+    //   enemyId
+    //   enemyType
+    //   bossPhase
+    //   damage
+    //   etc.
+    //
+    // Nothing is rendered yet.
+  },
+};
+
+function vfx(name, data = {}) {
+  if (typeof VFXManager !== 'undefined') {
+    VFXManager.play(name, data);
+  }
 }
 
 // ─── CHARACTER TEXTURES ─────────────────────────────────────────────────────
@@ -93,6 +185,60 @@ const ENEMY_BULLET_TEXTURES = {
   spirit_void: './assets/bullets/enemystar4.png',
   fairy_ice: './assets/bullets/enemyplasma5.png',
   spirit_fire: './assets/bullets/enemyruby6.png',
+
+  // Shadow
+  shadow_fairy:  './assets/bullets/enemyshadow6.png',
+  shadow_spirit: './assets/bullets/enemyshadow6-2.png',
+
+  // Crystal
+  crystal_fairy:  './assets/bullets/enemycrystal7.png',
+  crystal_spirit: './assets/bullets/enemycrystal7-2.png',
+
+  // Toxic / Plague
+  toxic_fairy:  './assets/bullets/enemytoxic8.png',
+  plague_spirit: './assets/bullets/enemyplague9.png',
+
+  // Celestial / Cosmic
+  celestial_fairy: './assets/bullets/enemycelestial10.png',
+  cosmic_spirit: './assets/bullets/enemycosmic11.png',
+
+  // Mechanical
+  mech_fairy:   './assets/bullets/enemymech12.png',
+  clock_spirit: './assets/bullets/enemyclock13.png',
+
+  // Kasa Obake
+  kasa:      './assets/bullets/kasa.png',
+  glowkasa:  './assets/bullets/glowkasa.png',
+
+  // Chōchin Obake
+  cho:      './assets/bullets/cho.png',
+  glowcho:  './assets/bullets/glowcho.png',
+
+  // Karasu Tengu
+  tengu_orb:    './assets/bullets/tenguorb.png',
+  tengu_orb2:   './assets/bullets/tenguorb2.png',
+  tengu_feather:'./assets/bullets/tengufeather.png',
+
+  // Kogasa Tatara
+  kogasa_kasa:    './assets/bullets/kogasakasa.png',
+  kogasa_orb:     './assets/bullets/kogasaorb.png',
+  kogasa_redorb:  './assets/bullets/kogasaredorb.png',
+  kogasa_minikasa:'./assets/bullets/kogasaminikasa.png',
+
+  // Nue Houjuu
+  nue_red:     './assets/bullets/nuered.png',
+  nue_blue:    './assets/bullets/nueblue.png',
+  nue_green:   './assets/bullets/nuegreen.png',
+  nue_yellow:  './assets/bullets/nueyellow.png',
+  nue_rainbow: './assets/bullets/nuerainbow.png',
+  nue_flame:   './assets/bullets/nueflame.png',
+
+  // Yuyuko
+  yuko_spirit:      './assets/bullets/yukospirit.png',
+  sakura_heavy:     './assets/bullets/energedsakura.png',
+  sakura_shielded:  './assets/bullets/shieldedsakura.png',
+  sakura_quick:     './assets/bullets/quicksakura.png',
+  sakura:           './assets/bullets/sakura.png',
 };
 
 // ─── TRAIL CONFIG ─────────────────────────────────────────────────────────────
@@ -343,7 +489,7 @@ const ENEMY_VARIANTS = {
   Fairy1: {
     color: '#ff6666',
     bulletColor: '#ff9999',
-    bulletTexture: 'fairy_red',
+    bulletTexture: 'spirit_blue',
     bulletSize: 8,
     followPlayer: false,
     patternPool: ['straight'],
@@ -353,7 +499,7 @@ const ENEMY_VARIANTS = {
   Spirit1: {
     color: '#8888ff',
     bulletColor: '#bbbbff',
-    bulletTexture: 'spirit_blue',
+    bulletTexture: 'fairy_ice',
     bulletSize: 10,
     followPlayer: true,
     patternPool: ['wave'],
@@ -363,7 +509,7 @@ const ENEMY_VARIANTS = {
   Fairy2: {
     color: '#ffaa44',
     bulletColor: '#ffdd99',
-    bulletTexture: 'fairy_gold',
+    bulletTexture: 'fairy_red',
     bulletSize: 9,
     followPlayer: false,
     patternPool: ['spread'],
@@ -383,7 +529,7 @@ const ENEMY_VARIANTS = {
   Fairy3: {
     color: '#ff4444',
     bulletColor: '#ffaaaa',
-    bulletTexture: 'fairy_red',
+    bulletTexture: 'toxic_fairy',
     bulletSize: 8,
     followPlayer: false,
     patternPool: ['burst'],
@@ -393,7 +539,7 @@ const ENEMY_VARIANTS = {
   Spirit3: {
     color: '#66ffff',
     bulletColor: '#ccffff',
-    bulletTexture: 'spirit_blue',
+    bulletTexture: 'spirit_fire',
     bulletSize: 12,
     followPlayer: true,
     patternPool: ['wave', 'autoTrack'],
@@ -403,7 +549,7 @@ const ENEMY_VARIANTS = {
   Fairy4: {
     color: '#ff2277',
     bulletColor: '#ff88aa',
-    bulletTexture: 'fairy_gold',
+    bulletTexture: 'celestial_fairy',
     bulletSize: 10,
     followPlayer: false,
     patternPool: ['spread', 'burst'],
@@ -423,7 +569,7 @@ const ENEMY_VARIANTS = {
   Fairy5: {
     color: '#ff0033',
     bulletColor: '#ff99aa',
-    bulletTexture: 'fairy_red',
+    bulletTexture: 'fairy_gold',
     bulletSize: 11,
     followPlayer: true,
     patternPool: ['spread', 'burst', 'straight'],
@@ -433,98 +579,133 @@ const ENEMY_VARIANTS = {
   Spirit5: {
     color: '#5500aa',
     bulletColor: '#ddccff',
-    bulletTexture: 'spirit_void',
+    bulletTexture: 'fairy_red',
     bulletSize: 13,
     followPlayer: true,
     patternPool: ['wave', 'burst', 'autoTrack'],
     upgradeChance: 0.45,
   },
   Fairy6: {
-    color: '#ff6600', bulletColor: '#ffaa44', bulletTexture: null,
+    color: '#ff6600', bulletColor: '#ffaa44', bulletTexture: 'shadow_fairy',
     bulletSize: 9, followPlayer: false,
     patternPool: ['spread', 'straight'], upgradeChance: 0.20,
   },
   Spirit6: {
-    color: '#0066ff', bulletColor: '#44aaff', bulletTexture: null,
+    color: '#0066ff', bulletColor: '#44aaff', bulletTexture: 'shadow_spirit',
     bulletSize: 11, followPlayer: true,
     patternPool: ['wave', 'ring'], upgradeChance: 0.25,
   },
   Fairy7: {
-    color: '#cc00ff', bulletColor: '#ee88ff', bulletTexture: null,
+    color: '#cc00ff', bulletColor: '#ee88ff', bulletTexture: 'crystal_fairy',
     bulletSize: 10, followPlayer: false,
     patternPool: ['burst', 'zigzag'], upgradeChance: 0.25,
   },
   Spirit7: {
-    color: '#00ffaa', bulletColor: '#88ffcc', bulletTexture: null,
+    color: '#00ffaa', bulletColor: '#88ffcc', bulletTexture: 'crystal_spirit',
     bulletSize: 12, followPlayer: true,
     patternPool: ['spiral', 'autoTrack'], upgradeChance: 0.30,
   },
   Fairy8: {
-    color: '#ff3300', bulletColor: '#ff7755', bulletTexture: null,
+    color: '#ff3300', bulletColor: '#ff7755', bulletTexture: 'toxic_fairy',
     bulletSize: 10, followPlayer: false,
     patternPool: ['burst', 'spread', 'straight'], upgradeChance: 0.30,
   },
   Spirit8: {
-    color: '#3300ff', bulletColor: '#7766ff', bulletTexture: null,
+    color: '#3300ff', bulletColor: '#7766ff', bulletTexture: 'plague_spirit',
     bulletSize: 13, followPlayer: true,
     patternPool: ['wave', 'ring', 'autoTrack'], upgradeChance: 0.35,
   },
   Fairy9: {
-    color: '#ff0066', bulletColor: '#ff55aa', bulletTexture: null,
+    color: '#ff0066', bulletColor: '#ff55aa', bulletTexture: 'celestial_fairy',
     bulletSize: 11, followPlayer: true,
     patternPool: ['spiral', 'burst', 'spread'], upgradeChance: 0.35,
   },
   Spirit9: {
-    color: '#6600cc', bulletColor: '#aa55ff', bulletTexture: null,
+    color: '#6600cc', bulletColor: '#aa55ff', bulletTexture: 'cosmic_spirit',
     bulletSize: 14, followPlayer: true,
     patternPool: ['zigzag', 'ring', 'autoTrack'], upgradeChance: 0.40,
   },
   Fairy10: {
-    color: '#ff2200', bulletColor: '#ff6644', bulletTexture: null,
+    color: '#ff2200', bulletColor: '#ff6644', bulletTexture: 'mech_fairy',
     bulletSize: 12, followPlayer: true,
     patternPool: ['burst', 'spiral', 'spread', 'straight'], upgradeChance: 0.40,
   },
   Spirit10: {
-    color: '#220088', bulletColor: '#9955ff', bulletTexture: null,
+    color: '#220088', bulletColor: '#9955ff', bulletTexture: 'clock_spirit',
     bulletSize: 15, followPlayer: true,
     patternPool: ['wave', 'ring', 'zigzag', 'autoTrack'], upgradeChance: 0.45,
   },
-  // ── Mini-bosses ──
-  Youkai1: {
-    name: 'Kasa Obake',
-    color: '#884400', bulletColor: '#ffaa44', bulletTexture: null,
-    bulletSize: 13, followPlayer: true, size: 44,
-    patternPool: ['burst', 'kasaVolley', 'spread'], upgradeChance: 1.0,
-  },
-  Youkai2: {
-    name: 'Chōchin Obake',
-    color: '#006644', bulletColor: '#44ffaa', bulletTexture: null,
-    bulletSize: 14, followPlayer: true, size: 64,
-    patternPool: ['spiral', 'ring', 'autoTrack'], upgradeChance: 1.0,
-  },
-  Youkai3: {
-    name: 'Karasu Tengu',
-    color: '#440088', bulletColor: '#cc66ff', bulletTexture: null,
-    bulletSize: 15, followPlayer: true, size: 44,
-    patternPool: ['zigzag', 'burst', 'ring', 'spread'], upgradeChance: 1.0,
-  },
-  Youkai4: {
-    name: 'Nue Houjuu',
-    color: '#880022', bulletColor: '#ff5577', bulletTexture: null,
-    bulletSize: 16, followPlayer: true, size: 44,
-    patternPool: ['spiral', 'burst', 'ring', 'autoTrack'], upgradeChance: 1.0,
-  },
-  Youkai5: {
-    name: 'Kogasa Tatara',
-    color: '#004488', bulletColor: '#44aaff', bulletTexture: null,
-    bulletSize: 16, followPlayer: true, size: 44,
-    patternPool: ['ring', 'zigzag', 'spiral', 'burst', 'autoTrack'], upgradeChance: 1.0,
-  },
-  // ── Final Boss ──
-  Yuyuko: {
-    color: '#ff88cc', bulletColor: '#ffccee', bulletTexture: null,
-    bulletSize: 14, followPlayer: false, size: 54,
-    patternPool: ['bossPhase1'], upgradeChance: 0,
+// ── Mini-bosses ──
+Youkai1: {
+  name: 'Kasa Obake',
+  color: '#884400',
+  bulletColor: '#ffaa44',
+  bulletTexture: null,
+  bulletSize: 13,
+  followPlayer: true,
+  size: 44,
+  patternPool: ['kasaRound'],
+  upgradeChance: 1.0,
+},
+
+Youkai2: {
+  name: 'Chōchin Obake',
+  color: '#006644',
+  bulletColor: '#44ffaa',
+  bulletTexture: null,
+  bulletSize: 14,
+  followPlayer: true,
+  size: 64,
+  patternPool: ['choRapid'],
+  upgradeChance: 1.0,
+},
+
+Youkai3: {
+  name: 'Karasu Tengu',
+  color: '#440088',
+  bulletColor: '#cc66ff',
+  bulletTexture: null,
+  bulletSize: 15,
+  followPlayer: false,
+  size: 44,
+  patternPool: ['tenguCorridor'],
+  upgradeChance: 1.0,
+},
+
+Youkai4: {
+  name: 'Nue Houjuu',
+  color: '#880022',
+  bulletColor: '#ff5577',
+  bulletTexture: null,
+  bulletSize: 16,
+  followPlayer: true,
+  size: 44,
+  patternPool: ['nueDistraction'],
+  upgradeChance: 1.0,
+},
+
+Youkai5: {
+  name: 'Kogasa Tatara',
+  color: '#004488',
+  bulletColor: '#44aaff',
+  bulletTexture: null,
+  bulletSize: 16,
+  followPlayer: true,
+  size: 44,
+  patternPool: ['kogasaChain'],
+  upgradeChance: 1.0,
+},
+
+// ── Final Boss ──
+Yuyuko: {
+  color: '#ff88cc',
+  bulletColor: '#ffccee',
+  bulletTexture: null,
+  bulletSize: 14,
+  followPlayer: false,
+  size: 54,
+  patternPool: ['yuyukoSakura'],
+  upgradeChance: 0,
   },
 };
 
@@ -541,7 +722,7 @@ function varOnDeath(enemy, key, fallback) {
 
 // ─── WAVE DEFINITIONS ─────────────────────────────────────────────────────────
 const WAVES = [
-  // W1 — tutorial: one slow fairy
+  // W1 or 0 — tutorial: one slow fairy
   [{ id:'Fairy1', hp:10, maxHp:10, x:650, y:180, anchorX:650, anchorY:180, patternInterval:2400, pattern:'straight' }],
 
   // W2 — two enemies, gentle
@@ -563,7 +744,7 @@ const WAVES = [
   ],
 
   // W5 — first mini-boss
-  [{ id:'Youkai1', hp:80, maxHp:80, x:650, y:175, anchorX:465, anchorY:175, patternInterval:2600, pattern:'kasaVolley' }],
+  [{ id:'Youkai1', hp:80, maxHp:80, x:650, y:175, anchorX:465, anchorY:175, patternInterval:2600, pattern:'kasaRound' }],
 
   // W6
   [
@@ -592,7 +773,7 @@ const WAVES = [
   ],
 
   // W10 — second mini-boss
-  [{ id:'Youkai2', hp:110, maxHp:110, x:650, y:175, anchorX:465, anchorY:175, patternInterval:1200, pattern:'spiral' }],
+  [{ id:'Youkai2', hp:110, maxHp:110, x:650, y:175, anchorX:465, anchorY:175, patternInterval:1200, pattern:'choRapid' }],
 
   // W11
   [
@@ -621,7 +802,7 @@ const WAVES = [
   ],
 
   // W15 — third mini-boss
-  [{ id:'Youkai3', hp:140, maxHp:140, x:650, y:175, anchorX:465, anchorY:175, patternInterval:1000, pattern:'ring' }],
+  [{ id:'Youkai3', hp:140, maxHp:140, x:650, y:175, anchorX:465, anchorY:175, patternInterval:1000, pattern:'tenguCorridor' }],
 
   // W16
   [
@@ -651,7 +832,7 @@ const WAVES = [
   ],
 
   // W20 — fourth mini-boss
-  [{ id:'Youkai4', hp:175, maxHp:175, x:650, y:175, anchorX:465, anchorY:175, patternInterval:900, pattern:'spiral' }],
+  [{ id:'Youkai4', hp:175, maxHp:175, x:650, y:175, anchorX:465, anchorY:175, patternInterval:900, pattern:'nueDistraction' }],
 
   // W21
   [
@@ -682,10 +863,10 @@ const WAVES = [
   ],
 
   // W25 — fifth mini-boss
-  [{ id:'Youkai5', hp:220, maxHp:220, x:650, y:175, anchorX:465, anchorY:175, patternInterval:800, pattern:'ring' }],
+  [{ id:'Youkai5', hp:220, maxHp:220, x:650, y:175, anchorX:465, anchorY:175, patternInterval:800, pattern:'kogasaChain' }],
 
   // W26 — final boss
-  [{ id:'Yuyuko', hp:500, maxHp:500, x:650, y:160, anchorX:650, anchorY:160, patternInterval:700, pattern:'bossPhase1' }],
+  [{ id:'Yuyuko', hp:500, maxHp:500, x:650, y:160, anchorX:650, anchorY:160, patternInterval:700, pattern:'yuyukoSakura' }],
 ];
 
 // ─── GAME STATE ───────────────────────────────────────────────────────────────
@@ -696,11 +877,14 @@ const state = {
     barriers: 3,                 // barrier count
     goldenHearts: 0,             // revival charges — see reviveWithGoldenHeart()
     bombs: BOMB_START_COUNT,     // placeholder bomb economy — see triggerBomb()
+    bombCooldown: 0,             // ms remaining before another bomb can be used
     shootInterval: 350,
     baseShootInterval: 350,
     lastShot: 0,
     characterId: 'Reimu',
   },
+  bombSequenceActive: false,     // true while a bomb cutscene/ultimate is playing out
+  runElapsedMs: 0,                // elapsed play time this run (see tickPerfOverlay) — only advances while unpaused
   activeEffects: {               // temporary powerup timers (ms remaining)
     speedUp:  0,
     sizeUp:   0,
@@ -807,28 +991,126 @@ trackpad.addEventListener('touchmove', (e) => {
   state.player.targetY = Math.max(0, Math.min(FRAME_H - PLAYER_SIZE, state.player.targetY + dy));
 }, { passive: false });
 
-// ─── BOMB (placeholder) ─────────────────────────────────────────────────────
-// PLANNED full sequence (not yet implemented): freeze all enemies + the
-// player, strip/disable enemy bullets without dealing damage, play a
-// per-character cutscene video, then unleash a unique "ultimate" attack
-// pattern before resuming normal play.
-// For now this is a lightweight placeholder: it clears enemy bullets off
-// screen (a classic bullet-hell "panic button" effect) and consumes a charge,
-// so the button/key is wired up and testable ahead of the real feature.
+// ─── KEYBOARD MOVEMENT (fallback for PC users with the mousepad off) ──────────
+// Only takes effect when the "MOUSEPAD" setting is off (see menu.js /
+// layout.js's SETTINGS.TRACKPAD_ENABLED) — otherwise the trackpad is the
+// only movement input, unchanged. Feeds the exact same targetX/targetY the
+// trackpad uses, so it goes through identical smoothing/bounds logic.
+const KEYBOARD_MOVE_KEYS = new Set(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d']);
+const KEYS_PRESSED = new Set();
+const KEYBOARD_MOVE_SPEED = 4.2; // px per frame, roughly matching trackpad feel
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (!KEYBOARD_MOVE_KEYS.has(k)) return;
+  if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (typeof SETTINGS !== 'undefined' && SETTINGS.TRACKPAD_ENABLED) return; // mousepad is on — keyboard stays inactive
+  e.preventDefault();
+  KEYS_PRESSED.add(k);
+});
+window.addEventListener('keyup', (e) => {
+  KEYS_PRESSED.delete(e.key.toLowerCase());
+});
+
+function applyKeyboardMovement() {
+  if (typeof SETTINGS !== 'undefined' && SETTINGS.TRACKPAD_ENABLED) return;
+  if (KEYS_PRESSED.size === 0) return;
+
+  let dx = 0, dy = 0;
+  if (KEYS_PRESSED.has('arrowleft')  || KEYS_PRESSED.has('a')) dx -= 1;
+  if (KEYS_PRESSED.has('arrowright') || KEYS_PRESSED.has('d')) dx += 1;
+  if (KEYS_PRESSED.has('arrowup')    || KEYS_PRESSED.has('w')) dy -= 1;
+  if (KEYS_PRESSED.has('arrowdown')  || KEYS_PRESSED.has('s')) dy += 1;
+  if (dx === 0 && dy === 0) return;
+  if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; } // normalize diagonal speed
+
+  const p = state.player;
+  p.targetX = Math.max(0, Math.min(FRAME_W - PLAYER_SIZE, p.targetX + dx * KEYBOARD_MOVE_SPEED));
+  p.targetY = Math.max(0, Math.min(FRAME_H - PLAYER_SIZE, p.targetY + dy * KEYBOARD_MOVE_SPEED));
+}
+
+// ─── PERF OVERLAY: FPS + RUN TIMER (both toggleable in Settings) ──────────────
+// Both are driven from here so they naturally pause with everything else —
+// this only runs while state.running && !state.paused.
+let _fpsFrameCount = 0;
+let _fpsLastCheck = 0;
+let _fpsCurrent = 0;
+
+function formatRunTimer(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function tickPerfOverlay(timestamp, dt) {
+  state.runElapsedMs += dt;
+
+  _fpsFrameCount++;
+  if (!_fpsLastCheck) _fpsLastCheck = timestamp;
+  if (timestamp - _fpsLastCheck >= 500) {
+    _fpsCurrent = Math.round((_fpsFrameCount * 1000) / (timestamp - _fpsLastCheck));
+    _fpsFrameCount = 0;
+    _fpsLastCheck = timestamp;
+  }
+
+  const fpsEl = document.getElementById('fps-readout');
+  if (fpsEl) fpsEl.textContent = 'FPS ' + _fpsCurrent;
+
+  const timerEl = document.getElementById('timer-readout');
+  if (timerEl) timerEl.textContent = formatRunTimer(state.runElapsedMs);
+}
+
+// ─── BOMB ─────────────────────────────────────────────────────────────────────
+// Reimu, Marisa, Yukari, Youmu, and Reisen have their real sequences below.
+// Other characters keep the original lightweight placeholder (clears enemy
+// bullets, no cutscene) until their own ultimates are designed — this
+// branch is intentionally untouched.
 function triggerBomb() {
   if (!state.running || state.paused) return;
+  if (state.bombSequenceActive) return;
   if (state.player.bombs <= 0) return;
+  if (state.player.bombCooldown > 0) return;
 
   state.player.bombs--;
 
-  // TODO(bomb-v2): freeze state, hide/disable enemy bullets without removing
-  // them, play cutscene video, spawn ultimate pattern, then resume.
+  if (state.player.characterId === 'Reimu') {
+    runReimuBombSequence();
+    return;
+  }
+
+  if (state.player.characterId === 'Marisa') {
+    runMarisaBombSequence();
+    return;
+  }
+
+  if (state.player.characterId === 'Yukari') {
+    runYukariBombSequence();
+    return;
+  }
+
+  if (state.player.characterId === 'Youmu') {
+    runYoumuBombSequence();
+    return;
+  }
+
+  if (state.player.characterId === 'Reisen') {
+    runReisenBombSequence();
+    return;
+  }
+
+  // ── Placeholder for every other character ──────────────────────────────
   state.enemyBullets.forEach(b => { removeTrail(b); b.el?.remove(); });
   state.enemyBullets.length = 0;
 
   showFloatingText('💥 BOMB! (placeholder)', state.player.x, state.player.y - 30, '#ffaa33');
   sfx('bomb');
+  state.player.bombCooldown = BOMB_COOLDOWN_MS;
   updateHUD();
+  vfx('bomb', {
+  x: state.player.x,
+  y: state.player.y,
+});
 }
 
 const bombBtnEl = document.getElementById('btn-bomb');
@@ -841,6 +1123,958 @@ window.addEventListener('keydown', (e) => {
     triggerBomb();
   }
 });
+
+// ─── REIMU BOMB: "FANTASY SEAL" ULTIMATE ───────────────────────────────────────
+// Sequence: freeze (reuses the existing pause system) → white flash → video
+// cut-in (reimu_bomb_cutin_600x400.mp4) → white flash → one large lead
+// talisman → a right-to-left sweep of diagonal talisman streams that settle
+// into a fixed formation over the battlefield → brief charge/glow → all
+// talismans explode simultaneously, damaging whatever they're covering →
+// cleanup → resume + cooldown.
+//
+// The video is purely Reimu's character animation. Everything after it —
+// every talisman, every explosion — is plain DOM/CSS driven, deterministic,
+// and independent of the (paused) main game loop.
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Plays the cut-in video, retrying muted if autoplay-with-sound is blocked,
+// and resolves on 'ended' (with a safety-timeout fallback so the sequence
+// can never get stuck waiting on a video that fails to fire that event).
+async function playBombVideo(video) {
+  video.currentTime = 0;
+  video.volume = getVoiceVolume();
+
+  try {
+    await video.play();
+  } catch (err) {
+    video.muted = true;
+    try { await video.play(); } catch (err2) { /* fall through to the timed fallback below */ }
+  }
+
+  const fallbackMs = (isFinite(video.duration) ? video.duration * 1000 : 3900) + 600;
+  await new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (done) return; done = true; resolve(); };
+    video.addEventListener('ended', finish, { once: true });
+    setTimeout(finish, fallbackMs);
+  });
+}
+
+function getVoiceVolume() {
+  if (typeof AudioManager !== 'undefined' && typeof AudioManager.getVolume === 'function') {
+    return AudioManager.getVolume('voice');
+  }
+  try {
+    const raw = localStorage.getItem('dg_settings');
+    const s = raw ? JSON.parse(raw) : null;
+    const v = s && typeof s.voice === 'number' ? s.voice : 70;
+    return Math.max(0, Math.min(100, v)) / 100;
+  } catch (e) { return 0.7; }
+}
+
+// A talisman is a plain styled DOM element (reusing Reimu's existing needle
+// texture/rendering path) with its own x/y bookkeeping — deliberately kept
+// out of state.playerBullets, since this whole sequence runs while the main
+// game loop is paused.
+function createTalisman(x, y, size, angleDeg) {
+  const el = createBulletEl({
+    texture: 'reimu_needle',
+    size,
+    renderScale: 1,
+    rotation: angleDeg,
+  });
+  el.classList.add('talisman');
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+  return { el, x, y, size };
+}
+
+// Animates a talisman to a new position via CSS transition (the browser
+// handles the interpolation — no per-frame loop needed) and resolves once
+// the flight duration has elapsed.
+function flyTalismanTo(t, targetX, targetY, durationMs) {
+  return new Promise(resolve => {
+    t.el.style.transition = `left ${durationMs}ms linear, top ${durationMs}ms linear`;
+    void t.el.offsetWidth; // force a reflow so the transition actually applies
+    t.el.style.left = targetX + 'px';
+    t.el.style.top  = targetY + 'px';
+    t.x = targetX;
+    t.y = targetY;
+    setTimeout(resolve, durationMs);
+  });
+}
+
+// ── Shared bomb-sequence infrastructure (used by every character's ultimate) ──
+function setBombUIHidden(hidden) {
+  const settingsShortcutEl = document.getElementById('btn-settings-shortcut');
+  const bombButtonEl       = document.getElementById('btn-bomb');
+  if (settingsShortcutEl) settingsShortcutEl.style.display = hidden ? 'none' : '';
+  if (bombButtonEl)       bombButtonEl.style.display = hidden ? 'none' : '';
+  if (!hidden && typeof updateShortcutVisibility === 'function') updateShortcutVisibility();
+}
+
+async function bombFlash() {
+  const flashEl = document.getElementById('bomb-flash');
+  if (flashEl) flashEl.classList.add('active');
+  await wait(120);
+  if (flashEl) flashEl.classList.remove('active');
+  await wait(150);
+}
+
+// Flash → play the given character's cut-in video (waits for it to actually
+// end) → flash. Shared by every character so the video element is the only
+// thing that changes between them.
+async function playCutinSequence(videoId, fallbackMs = 3000) {
+  await bombFlash();
+
+  const videoEl = document.getElementById(videoId);
+  if (videoEl) {
+    videoEl.classList.add('active');
+    await playBombVideo(videoEl);
+    videoEl.classList.remove('active');
+    videoEl.pause();
+  } else {
+    await wait(fallbackMs); // no video element found — hold roughly the same beat
+  }
+
+  await bombFlash();
+}
+
+function endBombSequence(cooldownMs = BOMB_COOLDOWN_MS) {
+  state.player.bombCooldown = cooldownMs;
+  state.bombSequenceActive = false;
+  setBombUIHidden(false);
+  updateHUD();
+  if (state.running) resumeGame();
+}
+
+async function runReimuBombSequence() {
+  state.bombSequenceActive = true;
+  pauseGame(); // freezes enemies, enemy bullets, and the game clock
+  setBombUIHidden(true);
+
+  sfx('bomb');
+  vfx('bomb', { x: state.player.x, y: state.player.y });
+
+  // ── Flash → cut-in → flash ──────────────────────────────────────────────
+  await playCutinSequence('bomb-cutin');
+
+  // ── Ultimate: one large lead talisman, straight forward off-screen ─────
+  const p  = state.player;
+  const leadSize = 52;
+  const lead = createTalisman(
+    p.x + PLAYER_SIZE,
+    p.y + PLAYER_SIZE / 2 - leadSize / 2,
+    leadSize,
+    90
+  );
+  await flyTalismanTo(lead, FRAME_W + 60, lead.y, 480);
+  lead.el.remove();
+
+  // ── Continuous stream: rows of talismans fall straight down from off-
+  //    screen top, one row right after the last, until the whole battlefield
+  //    is covered — a continuous top-to-bottom curtain, not discrete bursts ──
+  const cols = 5, rows = 6;
+  const gridX0 = 170, gridX1 = 560;
+  const gridY0 = 40,  gridY1 = 360;
+  const talismanSize = 26;
+  const travelMs = 380;
+  const rowStaggerMs = 110;
+
+  const talismans = [];
+
+  for (let r = 0; r < rows; r++) {
+    const targetY = gridY0 + (gridY1 - gridY0) * (r / (rows - 1));
+
+    for (let c = 0; c < cols; c++) {
+      const targetX = gridX0 + (gridX1 - gridX0) * (c / (cols - 1));
+      const spawnY  = -30;
+
+      // 180deg — the texture faces straight down for a pure vertical fall.
+      const t = createTalisman(targetX, spawnY, talismanSize, 180);
+      talismans.push(t);
+      flyTalismanTo(t, targetX, targetY, travelMs); // not awaited — falls concurrently with the rest of its row
+    }
+
+    await wait(rowStaggerMs); // next row starts before this one lands — a continuous cascade
+  }
+
+  await wait(travelMs); // let the last row finish arriving
+
+  // ── Charge / glow ────────────────────────────────────────────────────────
+  talismans.forEach(t => t.el.classList.add('talisman--charging'));
+  await wait(450);
+
+  // ── Explode simultaneously — damage whatever the formation is covering ──
+  talismans.forEach(t => t.el.classList.remove('talisman--charging'));
+  talismans.forEach(t => t.el.classList.add('talisman--burst'));
+
+  const hitEnemies = new Set();
+  const talismanDamage = 14;
+
+  state.enemies.forEach(enemy => {
+    if (!enemy.alive) return;
+    const eSize = vari(enemy, 'size', ENEMY_SIZE);
+
+    talismans.forEach(t => {
+      if (rectsOverlap(t.x, t.y, t.size, t.size, enemy.x, enemy.y, eSize, eSize)) {
+        hitEnemies.add(enemy);
+      }
+    });
+  });
+
+  hitEnemies.forEach(enemy => {
+    enemy.hp -= talismanDamage;
+    flashHit(enemy.el);
+
+    vfx(
+      (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai')) ? 'boss_hit' : 'enemy_hit',
+      { x: enemy.x, y: enemy.y, enemyId: enemy.id, damage: talismanDamage }
+    );
+
+    if (enemy.hp <= 0) {
+      enemy.alive = false;
+      enemy.el.remove();
+      if (enemy.hpBar) enemy.hpBar.wrap.remove();
+      applyDeathRewards(enemy);
+
+      vfx(
+        (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai')) ? 'boss_death' : 'enemy_death',
+        { x: enemy.x, y: enemy.y, enemyId: enemy.id }
+      );
+    }
+  });
+
+  if (hitEnemies.size) {
+    sfx('hit');
+    checkWaveClear();
+  }
+
+  updateHUD();
+
+  await wait(220);
+  talismans.forEach(t => t.el.remove());
+
+  endBombSequence();
+}
+
+// ─── MARISA BOMB: "MASTER SPARK" ULTIMATE ──────────────────────────────────────
+// A completely new visual element — not Marisa's needle/orb bullet texture —
+// since Master Spark is a single massive beam, not a swarm of small shots.
+// Sequence: freeze → flash → video cut-in → flash → a bright charge spark at
+// her muzzle → the beam snaps out to near-full frame width almost instantly →
+// holds at full power → damages everything in its band → fades → resume +
+// cooldown. The beam is deliberately sized to 75% of the frame's height
+// (massive) while still leaving a visible margin above and below so it reads
+// as a beam shape, not a plain screen-covering flash.
+async function runMarisaBombSequence() {
+  state.bombSequenceActive = true;
+  pauseGame();
+  setBombUIHidden(true);
+
+  sfx('bomb');
+  vfx('bomb', { x: state.player.x, y: state.player.y });
+
+  await playCutinSequence('marisa-bomb-cutin');
+
+  const p = state.player;
+  const beamEl   = document.getElementById('marisa-beam');
+  const chargeEl = document.getElementById('marisa-charge');
+
+  const beamHeight  = FRAME_H * 0.75; // massive, but leaves margin above/below for shape
+  const beamTop     = Math.max(0, Math.min(FRAME_H - beamHeight, p.y + PLAYER_SIZE / 2 - beamHeight / 2));
+  const beamOriginX = p.x + PLAYER_SIZE;
+  const beamFullWidth = FRAME_W - beamOriginX + 60; // reaches past the right edge
+
+  // ── Charge: a bright spark builds at the muzzle before firing ──────────
+  if (chargeEl) {
+    chargeEl.style.left = (beamOriginX - 15) + 'px';
+    chargeEl.style.top  = (p.y + PLAYER_SIZE / 2 - 15) + 'px';
+    chargeEl.classList.remove('active');
+    void chargeEl.offsetWidth; // restart the charge animation cleanly if reused
+    chargeEl.classList.add('active');
+  }
+  await wait(400);
+  if (chargeEl) chargeEl.classList.remove('active');
+
+  // ── Fire: the beam snaps out to near-full length almost instantly ──────
+  if (beamEl) {
+    beamEl.style.transition = 'none';
+    beamEl.style.left   = beamOriginX + 'px';
+    beamEl.style.top    = beamTop + 'px';
+    beamEl.style.height = beamHeight + 'px';
+    beamEl.style.width  = '0px';
+    beamEl.style.opacity = '1';
+    beamEl.classList.add('active');
+    void beamEl.offsetWidth; // commit the width:0 starting state
+    beamEl.style.transition = 'width 200ms ease-out';
+    beamEl.style.width = beamFullWidth + 'px';
+  }
+  await wait(200);
+
+  // ── Sustain: full-power hold ────────────────────────────────────────────
+  await wait(750);
+
+  // ── Damage: everything the beam's band is covering ─────────────────────
+  const beamDamage = 40;
+  const hitEnemies = [];
+
+  state.enemies.forEach(enemy => {
+    if (!enemy.alive) return;
+    const eSize = vari(enemy, 'size', ENEMY_SIZE);
+    const inBeamX = enemy.x + eSize > beamOriginX;
+    const inBeamY = enemy.y + eSize > beamTop && enemy.y < beamTop + beamHeight;
+    if (inBeamX && inBeamY) hitEnemies.push(enemy);
+  });
+
+  hitEnemies.forEach(enemy => {
+    enemy.hp -= beamDamage;
+    flashHit(enemy.el);
+
+    vfx(
+      (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai')) ? 'boss_hit' : 'enemy_hit',
+      { x: enemy.x, y: enemy.y, enemyId: enemy.id, damage: beamDamage }
+    );
+
+    if (enemy.hp <= 0) {
+      enemy.alive = false;
+      enemy.el.remove();
+      if (enemy.hpBar) enemy.hpBar.wrap.remove();
+      applyDeathRewards(enemy);
+
+      vfx(
+        (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai')) ? 'boss_death' : 'enemy_death',
+        { x: enemy.x, y: enemy.y, enemyId: enemy.id }
+      );
+    }
+  });
+
+  if (hitEnemies.length) {
+    sfx('hit');
+    checkWaveClear();
+  }
+
+  updateHUD();
+
+  // ── Fade out ─────────────────────────────────────────────────────────────
+  if (beamEl) {
+    beamEl.style.transition = 'opacity 260ms ease-in';
+    beamEl.style.opacity = '0';
+  }
+  await wait(260);
+  if (beamEl) {
+    beamEl.classList.remove('active');
+    beamEl.style.width = '0px';
+    beamEl.style.opacity = '';
+  }
+
+  endBombSequence();
+}
+
+// ─── YUKARI BOMB: EYE MANIFESTATION ULTIMATE ───────────────────────────────────
+// Not a projectile system. One eye creature is assigned to each enemy that is
+// alive at the moment the bomb activates — a fixed snapshot taken once, no
+// continuous spawning, no grid, no random positions. Every captured enemy
+// takes exactly one hit through the game's normal damage/death/reward
+// pipeline (same flashHit/applyDeathRewards/checkWaveClear path everything
+// else uses) rather than any bespoke collision system.
+//
+// Only two sprites exist for this creature — closed and open — used purely
+// as two animation frames (scale-in closed → stare → open/attack → close →
+// scale-out). No third frame, no CSS-drawn mouth, no video.
+
+const YUKARI_EYE_CLOSED_TEXTURE = './assets/vfx/yukari_eye_closed.png';
+const YUKARI_EYE_OPEN_TEXTURE   = './assets/vfx/yukari_eye_open.png';
+const YUKARI_BOMB_DAMAGE = 10;
+
+function createYukariEye(enemy) {
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+  const size = 56;
+
+  // OPEN eye behind enemy
+  const backEl = document.createElement('div');
+  backEl.className = 'yukari-eye yukari-eye--back';
+  backEl.style.width = size + 'px';
+  backEl.style.height = size + 'px';
+  backEl.style.left = (cx - size / 2) + 'px';
+  backEl.style.top = (cy - size / 2) + 'px';
+  backEl.style.backgroundImage = `url('${YUKARI_EYE_OPEN_TEXTURE}')`;
+  backEl.style.transform = 'scale(0.15)';
+
+  // CLOSED eye in front of enemy
+  const frontEl = document.createElement('div');
+  frontEl.className = 'yukari-eye yukari-eye--front';
+  frontEl.style.width = size + 'px';
+  frontEl.style.height = size + 'px';
+  frontEl.style.left = (cx - size / 2) + 'px';
+  frontEl.style.top = (cy - size / 2) + 'px';
+  frontEl.style.backgroundImage = `url('${YUKARI_EYE_CLOSED_TEXTURE}')`;
+  frontEl.style.transform = 'scale(0.15)';
+  frontEl.style.opacity = '0';
+
+  gameFrame.appendChild(backEl);
+  gameFrame.appendChild(frontEl);
+
+  return { backEl, frontEl, enemy };
+}
+
+async function runYukariBombSequence() {
+  state.bombSequenceActive = true;
+  pauseGame(); // freezes enemies, enemy bullets, and the game clock
+  setBombUIHidden(true);
+
+  sfx('bomb');
+  vfx('yukari_bomb_start', { x: state.player.x, y: state.player.y });
+
+  // ── Phase 2: cut-in ──────────────────────────────────────────────────────
+  await playCutinSequence('yukari-bomb-cutin');
+
+  // ── Phase 3: capture the enemies — a one-time snapshot, nothing added later ──
+  const capturedEnemies = state.enemies.filter(e => e.alive);
+
+  if (capturedEnemies.length === 0) {
+    // Nothing alive to attack — still a complete, valid bomb use.
+    vfx('yukari_bomb_end', { x: state.player.x, y: state.player.y });
+    endBombSequence();
+    return;
+  }
+
+  // ── Phase 4: open eye appears BEHIND the enemy ─────────────────────────────
+  const eyes = capturedEnemies.map(enemy => createYukariEye(enemy));
+
+  vfx('yukari_eye_appear', { count: eyes.length });
+  sfx('yukari_eye_appear');
+
+  eyes.forEach(eye => {
+    eye.backEl.style.transition = 'transform 220ms ease-out';
+    void eye.backEl.offsetWidth;
+    eye.backEl.style.transform = 'scale(1.10)';
+  });
+  await wait(220);
+
+  eyes.forEach(eye => {
+    eye.backEl.style.transition = 'transform 110ms ease-in-out';
+    eye.backEl.style.transform = 'scale(1.00)';
+  });
+  await wait(110);
+
+  // ── Phase 5: stare — open eye remains BEHIND enemy ─────────────────────────
+  await wait(500);
+
+  // ── Phase 6: CLOSED eye manifests IN FRONT of enemy ───────────────────────
+  const frontStaggerMs = 30;
+
+  eyes.forEach((eye, i) => {
+    setTimeout(() => {
+      eye.frontEl.style.transition =
+        'opacity 100ms ease-out, transform 140ms ease-out';
+
+      eye.frontEl.style.opacity = '1';
+      eye.frontEl.style.transform = 'scale(1.0)';
+    }, i * frontStaggerMs);
+  });
+
+  vfx('yukari_eye_open', { count: eyes.length });
+  sfx('yukari_eye_open');
+
+  await wait(eyes.length * frontStaggerMs + 150);
+
+  // ── Phase 7: front eye OPENS and attacks ───────────────────────────────────
+  eyes.forEach(eye => {
+    eye.frontEl.style.backgroundImage =
+      `url('${YUKARI_EYE_OPEN_TEXTURE}')`;
+
+    eye.frontEl.style.transition = 'transform 140ms ease-out';
+    eye.frontEl.style.transform = 'scale(1.15)';
+  });
+
+  await wait(140);
+
+  // ── Phase 8: attack — exactly one hit per captured enemy ───────────────────
+  eyes.forEach(eye => {
+    const enemy = eye.enemy;
+    if (!enemy.alive) return;
+
+    enemy.hp -= YUKARI_BOMB_DAMAGE;
+    flashHit(enemy.el);
+
+    vfx(
+      (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai'))
+        ? 'boss_hit'
+        : 'enemy_hit',
+      {
+        x: enemy.x,
+        y: enemy.y,
+        enemyId: enemy.id,
+        damage: YUKARI_BOMB_DAMAGE
+      }
+    );
+
+    if (enemy.hp <= 0) {
+      enemy.alive = false;
+      enemy.el.remove();
+
+      if (enemy.hpBar) enemy.hpBar.wrap.remove();
+
+      applyDeathRewards(enemy);
+
+      vfx(
+        (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai'))
+          ? 'boss_death'
+          : 'enemy_death',
+        {
+          x: enemy.x,
+          y: enemy.y,
+          enemyId: enemy.id
+        }
+      );
+    }
+  });
+
+  sfx('hit');
+  vfx('yukari_bomb_hit', { count: eyes.length });
+  updateHUD();
+
+   // ── Phase 8: closure / disappearance ─────────────────────────────────────
+  await wait(150);
+
+  // Both eye layers close
+  eyes.forEach(eye => {
+    eye.frontEl.style.backgroundImage =
+      `url('${YUKARI_EYE_CLOSED_TEXTURE}')`;
+  });
+
+  await wait(100);
+
+  // Remove BOTH layers
+  eyes.forEach(eye => {
+    [eye.backEl, eye.frontEl].forEach(el => {
+      el.style.transition =
+        'transform 260ms ease-in, opacity 260ms ease-in';
+      el.style.opacity = '0';
+      el.style.transform = 'scale(0.2)';
+    });
+  });
+
+  await wait(260);
+
+  eyes.forEach(eye => {
+    eye.backEl.remove();
+    eye.frontEl.remove();
+  });
+
+  vfx('yukari_bomb_end', { x: state.player.x, y: state.player.y });
+  sfx('yukari_bomb_end');
+
+  // ── Phase 9: resume ──────────────────────────────────────────────────────
+  endBombSequence();
+  checkWaveClear();
+}
+
+// ─── YOUMU BOMB: SWORDMASTER ULTIMATE ──────────────────────────────────────────
+// A dedicated, self-contained visual-effect element (.youmu-ultimate-slash) —
+// deliberately NOT state.playerBullets and NOT built on makePlayerBullet().
+// Youmu's normal gameplay slash projectile is completely untouched; this is a
+// separate system that only exists for the duration of the bomb, entirely
+// driven by setTimeout + CSS animation so it needs nothing from the (paused)
+// main loop. Damage is decoupled from the individual slash visuals — exactly
+// like Reimu's talisman formation and Yukari's eyes, a fixed enemy snapshot
+// is hit through two controlled, explicit damage events (post-barrage and
+// post-final-slash) rather than any per-frame/per-slash collision check.
+
+const YOUMU_SLASH_DAMAGE = 8;        // first wave, applied once after the barrage
+const YOUMU_FINAL_SLASH_DAMAGE = 20; // finishing blow, applied once after the final slash
+
+// One momentary sword cut in space: appears at (x,y) with the given rotation,
+// scales up to a peak then fades, and removes itself. Nothing about this
+// touches state.playerBullets or normal bullet movement/collision code.
+function spawnYoumuSlash({ x, y, rotation = 0, size = 70, delayMs = 0, lifeMs = 180, peakScale = 1.15, big = false }) {
+  setTimeout(() => {
+    const el = createBulletEl({
+      texture: 'youmu_slash',
+      size,
+      renderScale: 1,
+      rotation,
+    });
+    el.classList.add('youmu-ultimate-slash');
+    if (big) el.classList.add('youmu-ultimate-slash--final');
+    el.style.left = (x - size / 2) + 'px';
+    el.style.top  = (y - size / 2) + 'px';
+    el.style.setProperty('--slash-rot', rotation + 'deg');
+    el.style.setProperty('--slash-life', lifeMs + 'ms');
+    el.style.setProperty('--slash-peak', peakScale);
+    el.classList.add('youmu-ultimate-slash--anim');
+
+    setTimeout(() => el.remove(), lifeMs + 30);
+  }, delayMs);
+}
+
+// Fires a barrage of "count" slashes with varied position/rotation/size so
+// they read as cuts from multiple directions across the battlefield rather
+// than a uniform pattern. Fire-and-forget — each one cleans itself up.
+function spawnYoumuBarrage(count, windowMs) {
+  // A mix of orientations so the barrage reads as diagonal/horizontal/
+  // vertical/crossing cuts rather than one repeated angle.
+  const rotations = [-45, 45, 0, 90, -30, 30, -60, 60, 20, -20];
+
+  for (let i = 0; i < count; i++) {
+    const isForeground = Math.random() < 0.35; // some big & close, some smaller & distant
+    spawnYoumuSlash({
+      x: 60 + Math.random() * 480,
+      y: 20 + Math.random() * 360,
+      rotation: rotations[Math.floor(Math.random() * rotations.length)] + (Math.random() * 16 - 8),
+      size: isForeground ? 90 + Math.random() * 30 : 40 + Math.random() * 30,
+      delayMs: Math.random() * windowMs,
+      lifeMs: 140 + Math.random() * 100,
+      peakScale: isForeground ? 1.25 : 1.1,
+    });
+  }
+}
+
+async function runYoumuBombSequence() {
+  state.bombSequenceActive = true;
+  pauseGame(); // freezes enemies, enemy bullets, and the game clock
+  setBombUIHidden(true);
+
+  sfx('bomb');
+  vfx('youmu_bomb_start', { x: state.player.x, y: state.player.y });
+
+  // ── Cut-in ────────────────────────────────────────────────────────────────
+  await playCutinSequence('youmu-bomb-cutin');
+
+  // ── Capture the enemies — a one-time snapshot, nothing added later ────────
+  const capturedEnemies = state.enemies.filter(e => e.alive);
+
+  if (capturedEnemies.length === 0) {
+    vfx('youmu_bomb_end', { x: state.player.x, y: state.player.y });
+    endBombSequence();
+    checkWaveClear();
+    return;
+  }
+
+  // ── Rapid barrage: dozens of fast, varied cuts across the battlefield ─────
+  const barrageCount = 34;
+  const barrageWindowMs = 480;
+
+  vfx('youmu_slash_barrage', { count: barrageCount });
+  sfx('youmu_slash_barrage');
+
+  spawnYoumuBarrage(barrageCount, barrageWindowMs);
+
+  // Let the barrage actually play out before the first damage tick lands —
+  // a controlled, one-time event, not something tied to individual slashes.
+  await wait(barrageWindowMs + 220);
+
+  applyYoumuBombDamage(capturedEnemies, YOUMU_SLASH_DAMAGE);
+  sfx('hit');
+  vfx('youmu_bomb_hit', { count: capturedEnemies.length, damage: YOUMU_SLASH_DAMAGE });
+  updateHUD();
+
+  // Brief stillness before the finishing blow — contrast makes it land harder.
+  await wait(150);
+
+  // ── Final slash: one dominant, unmistakably distinct cut ──────────────────
+  const p = state.player;
+  vfx('youmu_final_slash', { x: p.x, y: p.y });
+  sfx('youmu_final_slash');
+
+  spawnYoumuSlash({
+    x: FRAME_W / 2,
+    y: FRAME_H / 2,
+    rotation: -35,
+    size: 260,
+    delayMs: 0,
+    lifeMs: 420,
+    peakScale: 1.35,
+    big: true,
+  });
+
+  await wait(160); // let the final slash reach its peak before the impact lands
+  await bombFlash(); // dramatic screen flash — reuses the same shared flash as every other ultimate
+
+  applyYoumuBombDamage(capturedEnemies, YOUMU_FINAL_SLASH_DAMAGE);
+  sfx('hit');
+  vfx('youmu_bomb_hit', { count: capturedEnemies.length, damage: YOUMU_FINAL_SLASH_DAMAGE });
+  updateHUD();
+
+  await wait(140); // let the final slash finish its own fade/cleanup
+
+  vfx('youmu_bomb_end', { x: p.x, y: p.y });
+  sfx('youmu_bomb_end');
+
+  // ── Resume ───────────────────────────────────────────────────────────────
+  endBombSequence();
+  checkWaveClear();
+}
+
+// Shared by both damage ticks — one hit per still-alive captured enemy,
+// through the exact same flashHit/applyDeathRewards/vfx path every other
+// hit in the game uses. Enemies already dead from the previous tick (or any
+// other mechanism) are skipped, so nothing is ever damaged twice by the
+// same event.
+function applyYoumuBombDamage(capturedEnemies, damage) {
+  capturedEnemies.forEach(enemy => {
+    if (!enemy.alive) return;
+
+    enemy.hp -= damage;
+    flashHit(enemy.el);
+
+    vfx(
+      (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai')) ? 'boss_hit' : 'enemy_hit',
+      { x: enemy.x, y: enemy.y, enemyId: enemy.id, damage }
+    );
+
+    if (enemy.hp <= 0) {
+      enemy.alive = false;
+      enemy.el.remove();
+      if (enemy.hpBar) enemy.hpBar.wrap.remove();
+      applyDeathRewards(enemy);
+
+      vfx(
+        (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai')) ? 'boss_death' : 'enemy_death',
+        { x: enemy.x, y: enemy.y, enemyId: enemy.id }
+      );
+    }
+  });
+}
+
+// ─── REISEN BOMB: EXECUTION ULTIMATE ───────────────────────────────────────────
+// A dedicated, self-contained tracking-bullet element (.reisen-ultimate-bullet)
+// — deliberately NOT state.playerBullets and NOT built on Reisen's normal
+// laser. That laser is completely untouched; this is a separate system that
+// only exists for the duration of the bomb, driven by setTimeout + CSS
+// transitions so it needs nothing from the (paused) main loop.
+//
+// One bullet is created per captured normal mob (a fixed snapshot — nothing
+// added after the attack begins). Bosses are excluded from the bullet system
+// entirely and take a separate, controlled damage hit instead, since they
+// must not be instantly killed.
+
+const REISEN_LOCK_TEXTURES = [
+  './assets/vfx/lock_1.png',
+  './assets/vfx/lock_2.png',
+  './assets/vfx/lock_3.png',
+  './assets/vfx/lock_4.png',
+];
+
+const REISEN_BOSS_DAMAGE = 60; // large but controlled — bosses are never one-shot
+
+function isBossEnemy(enemy) {
+  return enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai');
+}
+
+function angleDegBetween(x0, y0, x1, y1) {
+  return Math.atan2(y1 - y0, x1 - x0) * (180 / Math.PI);
+}
+
+// A small, sharp red bullet — created directly as a plain element (not
+// createBulletEl/a texture) since this is a bomb-specific visual with no
+// existing asset to reuse. Starts hidden/undersized; the caller animates it.
+function createReisenUltimateBullet(x, y, angleDeg) {
+  const size = 24;
+  const el = document.createElement('div');
+  el.className = 'reisen-ultimate-bullet';
+  el.style.width  = size + 'px';
+  el.style.height = size + 'px';
+  el.style.left = (x - size / 2) + 'px';
+  el.style.top  = (y - size / 2) + 'px';
+  el.style.transform = `rotate(${angleDeg}deg) scale(0.7)`;
+  el.style.opacity = '0';
+
+  gameFrame.appendChild(el);
+
+  return { el, angleDeg };
+}
+
+function createReisenLockVFX(enemy) {
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+
+  const size = 52;
+
+  const el = document.createElement('div');
+  el.className = 'reisen-lock-vfx';
+
+  el.style.width = size + 'px';
+  el.style.height = size + 'px';
+  el.style.left = (cx - size / 2) + 'px';
+  el.style.top = (cy - size / 2) + 'px';
+  el.style.backgroundImage = `url('${REISEN_LOCK_TEXTURES[0]}')`;
+
+  gameFrame.appendChild(el);
+
+  return { el, enemy };
+}
+
+async function runReisenBombSequence() {
+  state.bombSequenceActive = true;
+  pauseGame(); // freezes enemies, enemy bullets, and the game clock
+  setBombUIHidden(true);
+
+  sfx('bomb');
+  vfx('reisen_bomb_start', { x: state.player.x, y: state.player.y });
+
+  // ── Cut-in ────────────────────────────────────────────────────────────────
+  await playCutinSequence('reisen-bomb-cutin');
+
+  // ── Snapshot: capture alive enemies once, split mobs vs bosses ────────────
+  const capturedEnemies = state.enemies.filter(e => e.alive);
+  const capturedMobs    = capturedEnemies.filter(e => !isBossEnemy(e));
+  const capturedBosses  = capturedEnemies.filter(e => isBossEnemy(e));
+
+  if (capturedEnemies.length === 0) {
+    vfx('reisen_bomb_end', { x: state.player.x, y: state.player.y });
+    endBombSequence();
+    checkWaveClear();
+    return;
+  }
+
+  const p = state.player;
+  const originX = p.x + PLAYER_SIZE;
+  const originY = p.y + PLAYER_SIZE / 2;
+
+  // ── Lock-on: one bullet per captured mob, staged partway toward its own
+  //    target so each one is already visibly aimed at something distinct 
+  // ── Lock-on VFX ──────────────────────────────────────────────────────────
+// One reticle per captured mob. Four sprite frames rapidly progress into
+// the final locked state before the execution bullets appear.
+const locks = capturedMobs.map(enemy => createReisenLockVFX(enemy));
+
+vfx('reisen_lockon', { count: locks.length });
+sfx('reisen_lockon');
+
+const lockFrameMs = 55;
+
+for (let frame = 0; frame < REISEN_LOCK_TEXTURES.length; frame++) {
+  locks.forEach(lock => {
+    lock.el.style.backgroundImage =
+      `url('${REISEN_LOCK_TEXTURES[frame]}')`;
+  });
+
+  await wait(lockFrameMs);
+}
+
+// Hold the completed target lock very briefly.
+await wait(120);
+
+// Remove targeting sprites before the execution bullets appear.
+locks.forEach(lock => lock.el.remove());
+
+
+// ── Execution bullets ────────────────────────────────────────────────────
+const bullets = capturedMobs.map(enemy => {
+  const eSize  = vari(enemy, 'size', ENEMY_SIZE);
+  const targetX = enemy.x + eSize / 2;
+  const targetY = enemy.y + eSize / 2;
+  const angle   = angleDegBetween(originX, originY, targetX, targetY);
+
+  const hoverX = originX + (targetX - originX) * 0.18;
+  const hoverY = originY + (targetY - originY) * 0.18;
+
+  const bullet = createReisenUltimateBullet(
+    hoverX,
+    hoverY,
+    angle
+  );
+
+  return {
+    ...bullet,
+    enemy,
+    targetX,
+    targetY
+  };
+});
+
+bullets.forEach(b => {
+  b.el.style.transition =
+    'transform 180ms ease-out, opacity 180ms ease-out';
+
+  void b.el.offsetWidth;
+
+  b.el.style.opacity = '1';
+  b.el.style.transform =
+    `rotate(${b.angleDeg}deg) scale(1)`;
+
+  b.el.classList.add(
+    'reisen-ultimate-bullet--locked'
+  );
+});
+
+await wait(180);
+
+  // ── Launch: rapid, accelerating flight straight to each target ───────────
+  bullets.forEach(b => b.el.classList.remove('reisen-ultimate-bullet--locked'));
+
+  vfx('reisen_launch', { count: bullets.length });
+  sfx('reisen_launch');
+
+  const launchMs = 300;
+  bullets.forEach(b => {
+    b.el.style.transition =
+      `left ${launchMs}ms cubic-bezier(0.6,0,0.9,0.25), top ${launchMs}ms cubic-bezier(0.6,0,0.9,0.25)`;
+    b.el.style.left = (b.targetX - 7) + 'px';
+    b.el.style.top  = (b.targetY - 7) + 'px';
+  });
+
+  await wait(launchMs);
+
+  // ── Impact: guaranteed kill for every captured mob ────────────────────────
+  bullets.forEach(b => {
+    b.el.classList.add('reisen-ultimate-bullet--impact');
+    setTimeout(() => b.el.remove(), 180);
+  });
+
+  capturedMobs.forEach(enemy => {
+    if (!enemy.alive) return; // never double-hit an already-resolved enemy
+
+    flashHit(enemy.el);
+    vfx('enemy_hit', { x: enemy.x, y: enemy.y, enemyId: enemy.id, damage: enemy.hp });
+
+    enemy.alive = false;
+    enemy.el.remove();
+    if (enemy.hpBar) enemy.hpBar.wrap.remove();
+    applyDeathRewards(enemy);
+
+    vfx('enemy_death', { x: enemy.x, y: enemy.y, enemyId: enemy.id });
+  });
+
+  // ── Bosses: no bullet, a separate controlled (non-lethal) hit instead ────
+  capturedBosses.forEach(enemy => {
+    if (!enemy.alive) return;
+
+    enemy.hp -= REISEN_BOSS_DAMAGE;
+    flashHit(enemy.el);
+    vfx('boss_hit', { x: enemy.x, y: enemy.y, enemyId: enemy.id, damage: REISEN_BOSS_DAMAGE });
+
+    if (enemy.hp <= 0) {
+      enemy.alive = false;
+      enemy.el.remove();
+      if (enemy.hpBar) enemy.hpBar.wrap.remove();
+      applyDeathRewards(enemy);
+
+      vfx('boss_death', { x: enemy.x, y: enemy.y, enemyId: enemy.id });
+    }
+  });
+
+  sfx('hit');
+  vfx('reisen_bomb_hit', { mobCount: capturedMobs.length, bossCount: capturedBosses.length });
+  updateHUD();
+
+  await wait(200); // let the impact flashes finish before wrapping up
+
+  vfx('reisen_bomb_end', { x: p.x, y: p.y });
+  sfx('reisen_bomb_end');
+
+  // ── Resume ───────────────────────────────────────────────────────────────
+  endBombSequence();
+  checkWaveClear();
+}
 
 // ─── TRAIL SYSTEM ─────────────────────────────────────────────────────────────
 function initTrail(b) {
@@ -886,20 +2120,37 @@ function removeTrail(b) {
 // Spawned on enemy death (random chance) or fall from top periodically.
 
 const DROP_COLORS  = { barrier: '#44ffdd', speedUp: '#ffee44', sizeUp: '#ff88ff', goldenHeart: '#ffdd55' };
-const DROP_LABELS  = { barrier: '🛡',       speedUp: '⚡',      sizeUp:  '⬆',      goldenHeart: '💛' };
+const DROP_LABELS  = { barrier: '',          speedUp: '⚡',      sizeUp:  '⬆',      goldenHeart: '' };
+const DROP_ICONS   = {
+  barrier: './assets/imgs/shield.png',
+  goldenHeart: './assets/imgs/golden_heart.png',
+};
 const DROP_FALL_V  = 1.2;  // px per frame, logical space
 
 function spawnDrop(type, x, y) {
   const el = document.createElement('div');
   el.style.cssText = [
     'position:absolute', 'border-radius:4px', 'pointer-events:none',
-    'width:16px', 'height:16px', 'z-index:30',
+    'width:20px', 'height:20px', 'z-index:30',
     `background:${DROP_COLORS[type]}`,
     'display:flex', 'align-items:center', 'justify-content:center',
-    'font-size:10px', 'line-height:16px', 'text-align:center',
     'box-shadow:0 0 6px currentColor',
   ].join(';');
-  el.textContent = DROP_LABELS[type];
+
+  if (DROP_ICONS[type]) {
+    const img = document.createElement('img');
+    img.src = DROP_ICONS[type];
+    img.alt = '';
+    img.draggable = false;
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;image-rendering:auto;pointer-events:none;';
+    el.appendChild(img);
+  } else {
+    el.style.fontSize = '10px';
+    el.style.lineHeight = '20px';
+    el.style.textAlign = 'center';
+    el.textContent = DROP_LABELS[type];
+  }
+
   gameFrame.appendChild(el);
   state.dropItems.push({ type, x, y, el });
 }
@@ -932,9 +2183,15 @@ function updateDropItems() {
 }
 
 function collectDrop(d) {
+vfx('pickup', {
+    x: d.x,
+    y: d.y,
+    type: d.type,
+  });
+  
   if (d.type === 'barrier') {
     state.player.barriers = Math.min(state.player.barriers + 1, 9);
-    showFloatingText('🛡 Barrier +1', d.x, d.y, '#44ffdd');
+    showFloatingText('Barrier +1', d.x, d.y, '#44ffdd', './assets/imgs/shield.png');
     sfx('drop');
   } else if (d.type === 'speedUp') {
     state.activeEffects.speedUp = 3000;   // 3 seconds
@@ -946,10 +2203,16 @@ function collectDrop(d) {
     sfx('drop');
   } else if (d.type === 'goldenHeart') {
     if (state.player.goldenHearts < GOLDEN_HEARTS_MAX) {
+    
       state.player.goldenHearts++;
-      showFloatingText('💛 Golden Heart +1', d.x, d.y, '#ffdd55');
+      vfx('golden_heart', {
+      x: d.x,
+      y: d.y,
+    });
+    
+      showFloatingText('Golden Heart +1', d.x, d.y, '#ffdd55', './assets/imgs/golden_heart.png');
     } else {
-      showFloatingText('💛 Golden Hearts Full', d.x, d.y, '#ffdd55');
+      showFloatingText('Golden Hearts Full', d.x, d.y, '#ffdd55', './assets/imgs/golden_heart.png');
     }
     sfx('goldenHeart');
   }
@@ -1102,23 +2365,42 @@ function makeLaser(x, y, opts = {}) {
 laser.offsetX = 0;
 laser.offsetY = -7;
 laser.el.style.backgroundSize = "100% 100%";
-laser.el.style.zIndex = "9999";
+laser.el.style.zIndex = "2";
   return laser;
 }
 
-function makeEnemyBullet(enemy, vx, vy) {
-  const bSize  = vari(enemy, 'bulletSize', BULLET_SIZE);
-  const bColor = vari(enemy, 'bulletColor', '#f88');
-  const bTexture = vari(enemy, 'bulletTexture', null);
-  return {
-    x: enemy.x, y: enemy.y + ENEMY_SIZE / 2 - bSize / 2,
-    vx, vy, size: bSize, trail: null,
+function makeEnemyBullet(enemy, vx, vy, opts = {}) {
+  const bSize = opts.size ?? vari(enemy, 'bulletSize', BULLET_SIZE);
+  const bColor = opts.color ?? vari(enemy, 'bulletColor', '#f88');
+  const bTexture = opts.texture ?? vari(enemy, 'bulletTexture', null);
+
+  const b = {
+    x: enemy.x,
+    y: enemy.y + vari(enemy, 'size', ENEMY_SIZE) / 2 - bSize / 2,
+    vx,
+    vy,
+    size: bSize,
+    trail: null,
+
+    damage: opts.damage ?? 1,
+
+    life: opts.life ?? null,
+    age: 0,
+
+    track: opts.track ?? false,
+    turnSpeed: opts.turnSpeed ?? 0.025,
+    trackTime: 0,
+    maxTrackTime: opts.maxTrackTime ?? 9999,
+
     el: createBulletEl({
-  color: bColor,
-  size: bSize,
-  texture: bTexture,
-}),
+      color: bColor,
+      size: bSize,
+      texture: bTexture,
+      renderScale: 1.7,
+    }),
   };
+
+  return b;
 }
 
 // ─── PLAYER SHOOT DISPATCH ────────────────────────────────────────────────────
@@ -1139,7 +2421,14 @@ function effectiveBulletOpts(opts) {
 function spawnPlayerBullet() {
   const char = CHARACTERS[state.player.characterId];
   if (char) char.shoot(state.player);
+
   sfx('shoot');
+
+  vfx('player_shoot', {
+    x: state.player.x,
+    y: state.player.y,
+    characterId: state.player.characterId,
+  });
 }
 
 // ─── ENEMY PATTERNS ───────────────────────────────────────────────────────────
@@ -1221,69 +2510,663 @@ const patterns = {
   },
 
   // ── Kasa Obake: Three Spiral sequences attack ──────────
-kasaVolley(enemy) {
+// ── Kasa Obake: two offset rings — no more easy gaps ─────
+kasaRound(enemy) {
 
-  if (enemy._volleyCooldown)
+  if (enemy._kasaBusy)
     return;
 
-  enemy._volleyShot =
-    (enemy._volleyShot || 0);
+  enemy._kasaBusy = true;
 
-  patterns.ring(enemy, 8);
+  const count = 8;
+  const speed = ENEMY_BULLET_SPEED;
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
 
-  enemy._volleyShot++;
+const fireRing = (angleOffset, texture) => {
 
-  if (enemy._volleyShot >= 3) {
+  for (let i = 0; i < count; i++) {
 
-    enemy._volleyShot = 0;
+    const angle =
+      (i / count) * Math.PI * 2 + angleOffset;
 
-    enemy._volleyCooldown = true;
+    const b = makeEnemyBullet(
+      enemy,
+      Math.cos(angle) * speed,
+      Math.sin(angle) * speed,
+      {
+        texture
+      }
+    );
 
+    b.x = cx - b.size / 2;
+    b.y = cy - b.size / 2;
+
+    state.enemyBullets.push(b);
+  }
+};
+
+// First ring
+fireRing(
+  0,
+  'kasa'
+);
+
+  // Second ring, rotated by half a slice, fired just after — it lands
+  // exactly in the gaps the first ring left open, so there's no longer
+  // a free "safe" lane between bullets.
+  setTimeout(() => {
+
+  if (!enemy.alive) {
+    enemy._kasaBusy = false;
+    return;
+  }
+
+  fireRing(
+    Math.PI / count,
+    'glowkasa'
+  );
+
+  enemy._kasaBusy = false;
+
+}, 280);
+},
+
+// ── Chōchin Obake: rapid-fire spinner, sweeps a full circle ─
+choRapid(enemy) {
+
+  if (enemy._choCooldown)
+    return;
+
+  enemy._choCooldown = true;
+  enemy._choShot = 0;
+  enemy._choAngle = enemy._choAngle || 0;
+
+  const totalShots = 18;
+  // ~1.4 full turns across the burst — enough overlap to read as a
+  // spinning spiral rather than a single ring.
+  const angleStep = (Math.PI * 2 / totalShots) * 1.4;
+
+  const fire = (texture) => {
+
+  if (!enemy.alive) {
+    enemy._choShot = undefined;
+    enemy._choCooldown = false;
+    return;
+  }
+
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+
+  const angle = enemy._choAngle;
+  const speed = ENEMY_BULLET_SPEED * 1.4;
+
+  const b = makeEnemyBullet(
+    enemy,
+    Math.cos(angle) * speed,
+    Math.sin(angle) * speed,
+    {
+      size: 12,
+      damage: 1,
+      texture
+    }
+  );
+
+  b.x = cx - b.size / 2;
+  b.y = cy - b.size / 2;
+
+  state.enemyBullets.push(b);
+
+  enemy._choAngle += angleStep;
+  enemy._choShot++;
+
+  if (enemy._choShot < totalShots) {
     setTimeout(() => {
-      enemy._volleyCooldown = false;
-    }, 1800);
+
+      // First half: normal lantern
+      // Second half: glowing lantern
+      if (enemy._choShot < 9) {
+        fire('cho');
+      } else {
+        fire('glowcho');
+      }
+
+    }, 45);
 
   } else {
 
+    enemy._choShot = undefined;
+
     setTimeout(() => {
-
-      if (enemy.alive)
-        patterns.kasaVolley(enemy);
-
-    }, 220);
+      enemy._choCooldown = false;
+    }, 700);
   }
+};
+
+  fire('cho');
 },
 
-  // ── Boss Phase 1: alternates ring + aimed triple ──────────
-  bossPhase1(enemy) {
-    enemy._bossToggle = !enemy._bossToggle;
-    if (enemy._bossToggle) {
-      patterns.ring(enemy, 16);
-    } else {
-      // Triple aimed at player
-      const cx = enemy.x + vari(enemy,'size',ENEMY_SIZE)/2, cy = enemy.y + vari(enemy,'size',ENEMY_SIZE)/2;
-      [-0.2, 0, 0.2].forEach(offset => {
-        const a = Math.atan2((state.player.y + PLAYER_SIZE/2) - cy, (state.player.x + PLAYER_SIZE/2) - cx) + offset;
-        const b = makeEnemyBullet(enemy, Math.cos(a) * ENEMY_BULLET_SPEED * 1.5, Math.sin(a) * ENEMY_BULLET_SPEED * 1.5);
-        b.x = cx - b.size/2; b.y = cy - b.size/2;
-        state.enemyBullets.push(b);
-      });
-    }
-    // Phase 2 transition at 50% HP
-    if (enemy.hp <= enemy.maxHp * 0.5 && !enemy._phase2) {
-      enemy._phase2 = true;
-      enemy.patternInterval = 500;
-      enemy.pattern = 'bossPhase2';
-      showFloatingText('⚠ Phase 2!', enemy.x, enemy.y - 20, '#ff4466');
-    }
-  },
+// ── Karasu Tengu: constant closing corridor + offset rapid bursts + homing feathers ─
+tenguCorridor(enemy) {
 
-  // ── Boss Phase 2: spiral + ring combo ────────────────────
-  bossPhase2(enemy) {
-    patterns.spiral(enemy);
-    enemy._p2ring = ((enemy._p2ring || 0) + 1) % 3;
-    if (enemy._p2ring === 0) patterns.ring(enemy, 10);
-  },
+  if (enemy._tenguBusy)
+    return;
+
+  enemy._tenguBusy = true;
+
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+  const wallSize = 26;
+  const edgeMargin = 40;
+  const topBaseY = edgeMargin;
+  const bottomBaseY = FRAME_H - edgeMargin - wallSize;
+
+  // Phase 1: constant corridor fire (walls drift inward = "closing space")
+  const corridorSteps = 10;
+  const corridorInterval = 65;   // ms between spawns — dense but not laggy
+  const closeShift = 1;          // px each wall moves inward per step
+  let step = 0;
+
+  const corridorTimer = setInterval(() => {
+
+    if (!enemy.alive) {
+      clearInterval(corridorTimer);
+      enemy._tenguBusy = false;
+      return;
+    }
+
+    const progress = step / (corridorSteps - 1);
+    const currentTopY    = topBaseY    + progress * closeShift * 3;
+    const currentBottomY = bottomBaseY - progress * closeShift * 3;
+
+    // Top bullet — now uses tengu_orb2 to match bottom
+    const bTop = makeEnemyBullet(
+      enemy,
+      -ENEMY_BULLET_SPEED * 1.15,
+      0,
+      { size: wallSize, texture: 'tengu_orb2' }
+    );
+    bTop.x = cx - bTop.size / 2;
+    bTop.y = currentTopY;
+    state.enemyBullets.push(bTop);
+
+    // Bottom bullet
+    const bBot = makeEnemyBullet(
+      enemy,
+      -ENEMY_BULLET_SPEED * 1.15,
+      0,
+      { size: wallSize, texture: 'tengu_orb2' }
+    );
+    bBot.x = cx - bBot.size / 2;
+    bBot.y = currentBottomY;
+    state.enemyBullets.push(bBot);
+
+    step++;
+    if (step >= corridorSteps) {
+      clearInterval(corridorTimer);
+
+      // Phase 2: two rapid triple bursts, one slightly up, one slightly down
+      const burstOffset = 16;
+      const burstY1 = cy - burstOffset; // slightly above
+      const burstY2 = cy + burstOffset; // slightly below
+
+      [burstY1, burstY2].forEach((burstY, burstIdx) => {
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            if (!enemy.alive) return;
+            const b = makeEnemyBullet(
+              enemy,
+              -ENEMY_BULLET_SPEED * 1.3,
+              0,
+              { size: wallSize, texture: 'tengu_orb' }
+            );
+            b.x = cx - b.size / 2;
+            b.y = burstY - b.size / 2;
+            state.enemyBullets.push(b);
+          }, i * 50 + burstIdx * 25);
+        }
+      });
+
+      // Phase 3: homing feathers
+      setTimeout(() => {
+
+        if (!enemy.alive) {
+          enemy._tenguBusy = false;
+          return;
+        }
+
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => {
+            if (!enemy.alive) return;
+            const angle = Math.atan2(
+              (state.player.y + PLAYER_SIZE / 2) - cy,
+              (state.player.x + PLAYER_SIZE / 2) - cx
+            );
+            const spread = (i - 1.5) * 0.09;
+            const b = makeEnemyBullet(
+              enemy,
+              Math.cos(angle + spread) * ENEMY_BULLET_SPEED * 1.7,
+              Math.sin(angle + spread) * ENEMY_BULLET_SPEED * 1.7,
+              {
+                size: 10,
+                track: true,
+                turnSpeed: 0.04,
+                maxTrackTime: 60,
+                texture: 'tengu_feather'
+              }
+            );
+            b.x = cx - b.size / 2;
+            b.y = cy - b.size / 2;
+            state.enemyBullets.push(b);
+          }, i * 100);
+        }
+
+        setTimeout(() => {
+          enemy._tenguBusy = false;
+        }, 500);
+
+      }, 280);
+    }
+  }, corridorInterval);
+},
+
+// ── Kogasa: Kasa → two orbs → mini Kasa ────────────────
+kogasaChain(enemy) {
+
+  if (enemy._kogasaBusy)
+    return;
+
+  enemy._kogasaBusy = true;
+
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+
+  const kasa = makeEnemyBullet(
+  enemy,
+  -ENEMY_BULLET_SPEED * 1.2,
+  0,
+  {
+    size: 18,
+    texture: 'kogasa_kasa'
+  }
+);
+
+  kasa.x = cx - kasa.size / 2;
+  kasa.y = cy - kasa.size / 2;
+
+  state.enemyBullets.push(kasa);
+
+  setTimeout(() => {
+
+    if (!enemy.alive)
+      return;
+
+    const splitY = kasa.y;
+
+    [
+  [-0.35, 'kogasa_orb'],
+  [ 0.35, 'kogasa_redorb']
+].forEach(([angle, texture]) => {
+
+      const b = makeEnemyBullet(
+        enemy,
+        -ENEMY_BULLET_SPEED * 1.5,
+        Math.sin(angle) * ENEMY_BULLET_SPEED * 1.5,
+        {
+  size: 12,
+  texture
+}
+      );
+
+      b.x = kasa.x;
+      b.y = splitY;
+
+      state.enemyBullets.push(b);
+    });
+
+  }, 650);
+
+  setTimeout(() => {
+
+    if (!enemy.alive)
+      return;
+
+    const mini = makeEnemyBullet(
+      enemy,
+      -ENEMY_BULLET_SPEED * 1.75,
+      0,
+      {
+  size: 9,
+  texture: 'kogasa_minikasa'
+}
+    );
+
+    mini.x = cx - mini.size / 2;
+    mini.y = cy - mini.size / 2;
+
+    state.enemyBullets.push(mini);
+
+    // The umbrella "pops" open — a startling little ring burst, true
+    // to Kogasa's mischievous habit of surprising people with her kasa.
+    const popCount = 6;
+    for (let i = 0; i < popCount; i++) {
+      const angle = (i / popCount) * Math.PI * 2;
+
+      const b = makeEnemyBullet(
+        enemy,
+        Math.cos(angle) * ENEMY_BULLET_SPEED * 0.9,
+        Math.sin(angle) * ENEMY_BULLET_SPEED * 0.9,
+        {
+  size: 8,
+  texture: 'kogasa_orb'
+}
+      );
+
+      b.x = cx - b.size / 2;
+      b.y = cy - b.size / 2;
+
+      state.enemyBullets.push(b);
+    }
+
+    enemy._kogasaBusy = false;
+
+  }, 850);
+},
+
+// ── Nue: illusion volley that suddenly turns real, + rainbow burst ─
+// The first volley uses six distinct projectile appearances.
+// After 500ms they become homing.
+// Then a six-bullet rainbow burst follows.
+nueDistraction(enemy) {
+
+  if (enemy._nueBusy)
+    return;
+
+  enemy._nueBusy = true;
+
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+
+  // ── Illusion volley ────────────────────────────────
+  const illusionTextures = [
+    'nue_red',
+    'nue_blue',
+    'nue_green',
+    'nue_yellow',
+    'nue_rainbow',
+    'nue_flame'
+  ];
+
+  const illusionBullets = [];
+
+  for (let i = 0; i < 6; i++) {
+
+    const angle =
+      Math.PI + (i - 2.5) * 0.24;
+
+    const b = makeEnemyBullet(
+      enemy,
+      Math.cos(angle) * ENEMY_BULLET_SPEED * 1.3,
+      Math.sin(angle) * ENEMY_BULLET_SPEED * 1.3,
+      {
+        size: 11,
+        texture: illusionTextures[i]
+      }
+    );
+
+    b.x = cx - b.size / 2;
+    b.y = cy - b.size / 2;
+
+    state.enemyBullets.push(b);
+    illusionBullets.push(b);
+  }
+
+  // ── Illusion becomes real ──────────────────────────
+  setTimeout(() => {
+
+    illusionBullets.forEach(b => {
+
+      if (state.enemyBullets.includes(b)) {
+
+        b.track = true;
+        b.turnSpeed = 0.05;
+        b.trackTime = 0;
+        b.maxTrackTime = 45;
+
+      }
+
+    });
+
+  }, 500);
+
+  // ── Rainbow burst ──────────────────────────────────
+  setTimeout(() => {
+
+    if (!enemy.alive) {
+      enemy._nueBusy = false;
+      return;
+    }
+
+    for (let i = 0; i < 6; i++) {
+
+      const angle =
+        -0.75 + i * 0.3;
+
+      const b = makeEnemyBullet(
+        enemy,
+        Math.cos(angle) * ENEMY_BULLET_SPEED * 1.35,
+        Math.sin(angle) * ENEMY_BULLET_SPEED * 1.35,
+        {
+          size: 11,
+          texture: 'nue_rainbow'
+        }
+      );
+
+      b.x = cx - b.size / 2;
+      b.y = cy - b.size / 2;
+
+      state.enemyBullets.push(b);
+    }
+
+    enemy._nueBusy = false;
+
+  }, 650);
+},
+
+// ── Yuyuko: Sakura boss pattern ─────────────────────────
+yuyukoSakura(enemy) {
+
+  if (enemy._yuyukoBusy)
+    return;
+
+  enemy._yuyukoBusy = true;
+
+  const eSize = vari(enemy, 'size', ENEMY_SIZE);
+  const cx = enemy.x + eSize / 2;
+  const cy = enemy.y + eSize / 2;
+
+  // Two homing spirits.
+  [-55, 55].forEach(offset => {
+
+    const angle = Math.atan2(
+      (state.player.y + PLAYER_SIZE / 2) - cy,
+      (state.player.x + PLAYER_SIZE / 2) - cx
+    );
+
+    const b = makeEnemyBullet(
+      enemy,
+      Math.cos(angle) * ENEMY_BULLET_SPEED * 1.25,
+      Math.sin(angle) * ENEMY_BULLET_SPEED * 1.25,
+      {
+        size: 13,
+        track: true,
+        maxTrackTime: 30,
+        turnSpeed: 0.03,
+        texture: 'yuko_spirit'
+      }
+    );
+
+    b.x = cx - b.size / 2;
+    b.y = cy + offset - b.size / 2;
+
+    state.enemyBullets.push(b);
+  });
+
+  // Normal Sakura.
+  for (let i = 0; i < 8; i++) {
+
+    const angle =
+      (i / 8) * Math.PI * 2;
+
+    const b = makeEnemyBullet(
+      enemy,
+      Math.cos(angle) * ENEMY_BULLET_SPEED,
+      Math.sin(angle) * ENEMY_BULLET_SPEED,
+      {
+        size: 10,
+        damage: 1,
+        texture: 'sakura'
+      }
+    );
+
+    b.x = cx - b.size / 2;
+    b.y = cy - b.size / 2;
+
+    state.enemyBullets.push(b);
+  }
+
+  // Heavy Sakura.
+  setTimeout(() => {
+
+    if (!enemy.alive)
+      return;
+
+    const angle = Math.atan2(
+      (state.player.y + PLAYER_SIZE / 2) - cy,
+      (state.player.x + PLAYER_SIZE / 2) - cx
+    );
+
+    const b = makeEnemyBullet(
+      enemy,
+      Math.cos(angle) * ENEMY_BULLET_SPEED * 0.75,
+      Math.sin(angle) * ENEMY_BULLET_SPEED * 0.75,
+      {
+        size: 18,
+        damage: 3,
+        texture: 'sakura_heavy'
+      }
+    );
+
+    b.x = cx - b.size / 2;
+    b.y = cy - b.size / 2;
+
+    state.enemyBullets.push(b);
+
+  }, 250);
+
+  // Shielded Sakura: slow, heavy, temporary.
+  setTimeout(() => {
+
+    if (!enemy.alive)
+      return;
+
+    const angle = Math.atan2(
+      (state.player.y + PLAYER_SIZE / 2) - cy,
+      (state.player.x + PLAYER_SIZE / 2) - cx
+    );
+
+    const b = makeEnemyBullet(
+      enemy,
+      Math.cos(angle) * ENEMY_BULLET_SPEED * 0.45,
+      Math.sin(angle) * ENEMY_BULLET_SPEED * 0.45,
+      {
+        size: 20,
+        damage: 3,
+        life: 138,
+        texture: 'sakura_shielded'
+      }
+    );
+
+    b.x = cx - b.size / 2;
+    b.y = cy - b.size / 2;
+
+    state.enemyBullets.push(b);
+
+  }, 500);
+
+  // Quick Sakura.
+  setTimeout(() => {
+
+    if (!enemy.alive)
+      return;
+
+    for (let i = 0; i < 4; i++) {
+
+      const angle =
+        Math.PI + (i - 1.5) * 0.12;
+
+      const b = makeEnemyBullet(
+        enemy,
+        Math.cos(angle) * ENEMY_BULLET_SPEED * 2.2,
+        Math.sin(angle) * ENEMY_BULLET_SPEED * 2.2,
+        {
+          size: 8,
+          damage: 0.5,
+          texture: 'sakura_quick'
+        }
+      );
+
+      b.x = cx - b.size / 2;
+      b.y = cy - b.size / 2;
+
+      state.enemyBullets.push(b);
+    }
+
+  }, 750);
+
+  // Falling petals — a gentle, drifting flourish true to her sakura
+  // motif; elegant amid the rest of the aggressive pattern.
+  setTimeout(() => {
+
+    if (!enemy.alive)
+      return;
+
+    for (let i = 0; i < 3; i++) {
+
+      const b = makeEnemyBullet(
+        enemy,
+        -ENEMY_BULLET_SPEED * 0.9,
+        0,
+        {
+  size: 9,
+  damage: 1,
+  texture: 'sakura'
+}
+      );
+
+      b.wave = true;
+      b.waveAmp = 3;
+      b.waveFreq = 0.07;
+      b.wavePhase = i * (Math.PI * 2 / 3);
+      b.age = 0;
+
+      b.x = cx - b.size / 2;
+      b.y = cy - b.size / 2 + (i - 1) * 30;
+
+      state.enemyBullets.push(b);
+    }
+
+  }, 1000);
+
+  setTimeout(() => {
+    enemy._yuyukoBusy = false;
+  }, 1500);
+},
 };
 
 // ─── STEERING ─────────────────────────────────────────────────────────────────
@@ -1321,9 +3204,8 @@ function flashHit(el) {
   }, 80);
 }
 
-function showFloatingText(text, x, y, color = '#fff') {
+function showFloatingText(text, x, y, color = '#fff', iconSrc = null) {
   const el = document.createElement('div');
-  el.textContent = text;
   el.style.cssText = [
     'position:absolute',
     `left:${Math.min(x, FRAME_W - 120)}px`,
@@ -1333,8 +3215,25 @@ function showFloatingText(text, x, y, color = '#fff') {
     'pointer-events:none',
     'z-index:50',
     'white-space:nowrap',
+    'display:flex',
+    'align-items:center',
+    'gap:4px',
     'transition:top 0.65s ease, opacity 0.65s ease',
   ].join(';');
+
+  if (iconSrc) {
+    const img = document.createElement('img');
+    img.src = iconSrc;
+    img.alt = '';
+    img.draggable = false;
+    img.style.cssText = 'width:16px;height:16px;object-fit:contain;image-rendering:auto;';
+    el.appendChild(img);
+  }
+
+  const label = document.createElement('span');
+  label.textContent = text;
+  el.appendChild(label);
+
   gameFrame.appendChild(el);
   requestAnimationFrame(() => { el.style.top = (y - 44) + 'px'; el.style.opacity = '0'; });
   setTimeout(() => el.remove(), 700);
@@ -1443,26 +3342,48 @@ function updateHUD() {
     tierLabel = char.upgraded ? ' [Yin-Yang]' : ' [Base]';
   }
 
-  const barrierStr = '🛡'.repeat(p.barriers) || '—';
-  const goldenStr  = p.goldenHearts > 0 ? `  ${'💛'.repeat(p.goldenHearts)}` : '';
+  const icon = (src, alt = '', className = 'hud-icon') =>
+    `<img class=\"${className}\" src=\"${src}\" alt=\"${alt}\" draggable=\"false\">`;
+
+  const hpFull = icon('./assets/imgs/heart.png', 'HP');
+  const hpDead = icon('./assets/imgs/dead_heart.png', 'Empty HP');
+  const golden = icon('./assets/imgs/golden_heart.png', 'Golden HP');
+  const shield = icon('./assets/imgs/shield.png', 'Shield');
+
+  const hpStr = hpFull.repeat(Math.max(0, p.hp))
+    + hpDead.repeat(Math.max(0, p.maxHp - p.hp));
+  const goldenStr = p.goldenHearts > 0
+    ? ` ${golden.repeat(p.goldenHearts)}`
+    : '';
+  const barrierStr = p.barriers > 0
+    ? ` ${shield.repeat(p.barriers)}`
+    : ' —';
+
   const effStr = [
     eff.speedUp > 0 ? `⚡${(eff.speedUp/1000).toFixed(1)}s` : '',
     eff.sizeUp  > 0 ? `⬆${(eff.sizeUp /1000).toFixed(1)}s` : '',
   ].filter(Boolean).join(' ');
 
-  heartsEl.textContent = `[${p.characterId}]${tierLabel}  HP: `
-    + '♥'.repeat(Math.max(0, p.hp))
-    + '♡'.repeat(Math.max(0, p.maxHp - p.hp))
+  heartsEl.innerHTML = `[${p.characterId}]${tierLabel}  HP: `
+    + hpStr
     + goldenStr
-    + `  ${barrierStr}`
+    + barrierStr
     + (effStr ? `  ${effStr}` : '');
 
-  enemyHPEl.textContent = 'Wave ' + (state.currentWave + 1) + '/' + WAVES.length;
+  enemyHPEl.textContent = 'Wave ' + state.currentWave + '/' + (WAVES.length - 1);
 
   const bombBtn = document.getElementById('btn-bomb');
   if (bombBtn) {
-    bombBtn.textContent = '💣' + p.bombs;
-    bombBtn.disabled = p.bombs <= 0;
+    const bombCount = bombBtn.querySelector('.bomb-count');
+    const bombIcon = bombBtn.querySelector('.shortcut-icon--bomb');
+
+    if (p.bombCooldown > 0) {
+      bombBtn.innerHTML = Math.ceil(p.bombCooldown / 1000) + 's';
+      bombBtn.disabled = true;
+    } else {
+      bombBtn.innerHTML = '<img class=\"shortcut-icon shortcut-icon--bomb\" src=\"./assets/imgs/bomb.png\" alt=\"\" draggable=\"false\"><span class=\"bomb-count\">' + p.bombs + '</span>';
+      bombBtn.disabled = p.bombs <= 0;
+    }
   }
 }
 
@@ -1549,7 +3470,29 @@ el.style.cssText = [
 ].join(';');
     gameFrame.appendChild(el);
     state.enemies.push({ ...template, hp: template.hp, lastShot: 0, alive: true, el, hpBar: createHPBar(template) });
+    
+    vfx('enemy_spawn', {
+  x: template.x,
+  y: template.y,
+  enemyId: template.id,
+});
   });
+  const bossTemplate = WAVES[waveIndex].find(e =>
+  e.id === 'Yuyuko' || e.id.startsWith('Youkai')
+);
+
+if (bossTemplate) {
+  vfx('boss_warning', {
+    bossId: bossTemplate.id,
+    wave: waveIndex,
+  });
+  vfx('boss_enter', {
+  bossId: bossTemplate.id,
+  x: bossTemplate.x,
+  y: bossTemplate.y,
+  wave: waveIndex,
+});
+}
   updateBossBar();
   updateHUD();
   saveProgress();
@@ -1558,11 +3501,23 @@ el.style.cssText = [
 // ─── WAVE CLEAR ───────────────────────────────────────────────────────────────
 function checkWaveClear() {
   if (state.enemies.every(e => !e.alive)) {
+
+    vfx('wave_clear', {
+      wave: state.currentWave,
+    });
+
     const next = state.currentWave + 1;
-    if (next >= WAVES.length) { endGame(true); }
-    else {
+
+    if (next >= WAVES.length) {
+      endGame(true);
+    } else {
       state.currentWave = next;
-      setTimeout(() => { if (state.running) spawnWave(state.currentWave); }, 1200);
+
+      setTimeout(() => {
+        if (state.running) {
+          spawnWave(state.currentWave);
+        }
+      }, 1200);
     }
   }
 }
@@ -1573,13 +3528,36 @@ function checkWaveClear() {
 function reviveWithGoldenHeart() {
   state.player.goldenHearts--;
   state.player.hp = state.player.maxHp;
-  showFloatingText('💛 Reborn!', state.player.x, state.player.y - 24, '#ffdd55');
+
+  showFloatingText(
+    'Reborn!',
+    state.player.x,
+    state.player.y - 24,
+    '#ffdd55',
+    './assets/imgs/golden_heart.png'
+  );
+
   sfx('revive');
+
+  vfx('player_revive', {
+    x: state.player.x,
+    y: state.player.y,
+    characterId: state.player.characterId,
+  });
+
   updateHUD();
 }
 
 function endGame(won) {
   state.running = false;
+
+  vfx(
+    won ? 'victory' : 'game_over',
+    {
+      characterId: state.player.characterId,
+    }
+  );
+
   clearSaveData();
   if (cloudSpawner) { clearInterval(cloudSpawner); cloudSpawner = null; }
   [...state.playerBullets, ...state.enemyBullets].forEach(b => { removeTrail(b); b.el?.remove(); });
@@ -1598,7 +3576,10 @@ function endGame(won) {
     + 'border-radius:8px;text-align:center;z-index:100;';
   msg.innerHTML = (won ? '🏆 You Win!' : '💀 Game Over')
     + '<br><button id="restartBtn" style="margin-top:12px;margin-right:8px;padding:8px 20px;cursor:pointer;">Play Again</button>'
-    + '<button id="mainMenuBtn" style="margin-top:12px;padding:8px 20px;cursor:pointer;">Main Menu</button>';
+    + '<button id="mainMenuBtn" style="margin-top:12px;padding:8px 20px;cursor:pointer;">Main Menu</button>'
+    + '<div style="margin-top:14px;font-size:0.6rem;letter-spacing:0.5px;color:#999;">'
+    + 'Dhika\'s Game — unofficial, free-to-play, non-commercial Touhou fan project. Code: MIT License. '
+    + 'Original code by Dhika with AI-assisted development by ChatGPT (OpenAI) and Claude (Anthropic). Touhou Project and third-party works remain with their respective rights holders.</div>';
   gameFrame.appendChild(msg);
   document.getElementById('restartBtn').addEventListener('click', () => initGame());
   document.getElementById('mainMenuBtn').addEventListener('click', () => {
@@ -1613,6 +3594,7 @@ function gameLoop(timestamp) {
 // Tick powerup timers
   const dt = timestamp - (state._prevTimestamp || timestamp);
   state._prevTimestamp = timestamp;
+  tickPerfOverlay(timestamp, dt);
   if (state.activeEffects.speedUp > 0) {
     state.activeEffects.speedUp = Math.max(0, state.activeEffects.speedUp - dt);
     updateHUD();
@@ -1621,14 +3603,30 @@ function gameLoop(timestamp) {
     state.activeEffects.sizeUp = Math.max(0, state.activeEffects.sizeUp - dt);
     updateHUD();
   }
+  if (state.player.bombCooldown > 0) {
+    state.player.bombCooldown = Math.max(0, state.player.bombCooldown - dt);
+    updateHUD();
+  }
   tickSkyDrops(dt);
   updateDropItems();
+
+  applyKeyboardMovement();
 
   const p = state.player;
   p.x += (p.targetX - p.x) * 0.75;
   p.y += (p.targetY - p.y) * 0.75;
   charEl.style.left = p.x + 'px';
   charEl.style.top  = p.y + 'px';
+  
+  if (state.player._reisenLaser) {
+    const laser = state.player._reisenLaser;
+
+    laser.x = p.x + PLAYER_SIZE + laser.offsetX;
+    laser.y = p.y + PLAYER_SIZE / 2 - laser.height / 2 + laser.offsetY;
+
+    laser.el.style.left = laser.x + 'px';
+    laser.el.style.top = laser.y + 'px';
+}
 
 // Rapid fire effect
 if (state.activeEffects.speedUp > 0) {
@@ -1637,10 +3635,23 @@ if (state.activeEffects.speedUp > 0) {
   p.shootInterval = p.baseShootInterval;
 }
 
-  if (state.enemies.some(e => e.alive) && timestamp - p.lastShot > p.shootInterval) {
+if (state.enemies.some(e => e.alive)) {
+
+  // Reisen's laser should appear immediately.
+  if (
+    p.characterId === 'Reisen' &&
+    !state.player._reisenLaser
+  ) {
+    spawnPlayerBullet();
+    p.lastShot = timestamp;
+  }
+
+  // Normal firing system for every other character.
+  else if (timestamp - p.lastShot > p.shootInterval) {
     p.lastShot = timestamp;
     spawnPlayerBullet();
   }
+}
 
   state.enemies.forEach(enemy => {
     if (!enemy.alive) return;
@@ -1715,10 +3726,6 @@ if (!b.laser) {
   }
 }
     
-if (b.laser) {
-    b.x = p.x + PLAYER_SIZE + b.offsetX;
-    b.y = p.y + PLAYER_SIZE / 2 - b.height / 2 + b.offsetY;
-}
     const bw = b.laser ? b.width : (b.size || BULLET_SIZE);
 const bh = b.laser ? b.height : (b.size || BULLET_SIZE);
 
@@ -1754,14 +3761,48 @@ for (const enemy of state.enemies) {
     enemy.hp -= damage;
     flashHit(enemy.el);
     sfx("hit");
+    vfx('bullet_hit', {
+  x: b.x,
+  y: b.y,
+  enemyId: enemy.id,
+  damage,
+});
+
+vfx(
+  (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai'))
+    ? 'boss_hit'
+    : 'enemy_hit',
+  {
+    x: enemy.x,
+    y: enemy.y,
+    enemyId: enemy.id,
+    damage,
+  }
+);
 
     if (enemy.hp <= 0) {
-        enemy.alive = false;
-        enemy.el.remove();
-        if (enemy.hpBar) enemy.hpBar.wrap.remove();
-        applyDeathRewards(enemy);
-        checkWaveClear();
+  enemy.alive = false;
+  enemy.el.remove();
+
+  if (enemy.hpBar) {
+    enemy.hpBar.wrap.remove();
+  }
+
+  applyDeathRewards(enemy);
+
+  vfx(
+    (enemy.id === 'Yuyuko' || enemy.id.startsWith('Youkai'))
+      ? 'boss_death'
+      : 'enemy_death',
+    {
+      x: enemy.x,
+      y: enemy.y,
+      enemyId: enemy.id,
     }
+  );
+
+  checkWaveClear();
+}
 
     updateHUD();
 
@@ -1804,26 +3845,79 @@ return true;
   PLAYER_SIZE,
   PLAYER_SIZE
 )) {
+
   if (state.player.barriers > 0) {
     state.player.barriers--;
     b.el.remove();
-    showFloatingText('🛡 Barrier!', p.x, p.y - 20, '#44ffdd');
+
+    vfx('barrier_break', {
+      x: p.x,
+      y: p.y,
+    });
+
+    showFloatingText(
+      'Barrier!',
+      p.x,
+      p.y - 20,
+      '#44ffdd',
+      './assets/imgs/shield.png'
+    );
+
     sfx('barrier');
     updateHUD();
+
+    return false;
+
   } else {
+
     p.hp--;
+
     b.el.remove();
+
+    vfx('player_hit', {
+      x: p.x,
+      y: p.y,
+      damage: b.damage || 1,
+    });
+
     updateHUD();
+
     if (p.hp <= 0) {
-      if (state.player.goldenHearts > 0) reviveWithGoldenHeart();
-      else endGame(false);
+
+      if (state.player.goldenHearts > 0) {
+
+        reviveWithGoldenHeart();
+
+      } else {
+
+        vfx('player_death', {
+          x: p.x,
+          y: p.y,
+          characterId: state.player.characterId,
+        });
+
+        endGame(false);
+      }
     }
+
+    return false;
   }
-  return false;
 }
-    b.el.style.left = b.x + 'px';
-    b.el.style.top  = b.y + 'px';
-    return true;
+
+if (b.life !== null) {
+  b.age++;
+
+  if (b.age >= b.life) {
+    b.el.remove();
+    b._dead = true;
+    return false;
+  }
+}
+
+b.el.style.left = b.x + 'px';
+b.el.style.top = b.y + 'px';
+
+return true;
   });
 
   requestAnimationFrame(gameLoop);
@@ -1931,6 +4025,23 @@ function stopGame() {
 
   document.querySelectorAll('.cloud').forEach(c => c.remove());
 
+  document.querySelectorAll('.talisman').forEach(t => t.remove());
+  document.querySelectorAll('.yukari-eye').forEach(e => e.remove());
+  document.querySelectorAll('.youmu-ultimate-slash').forEach(s => s.remove());
+  document.querySelectorAll('.reisen-ultimate-bullet').forEach(b => b.remove());
+  document.querySelectorAll('.reisen-lock-vfx').forEach(e => e.remove());
+  ['bomb-cutin', 'marisa-bomb-cutin', 'yukari-bomb-cutin', 'youmu-bomb-cutin', 'reisen-bomb-cutin'].forEach(id => {
+    const v = document.getElementById(id);
+    if (v) { v.pause(); v.classList.remove('active'); }
+  });
+  const marisaBeamEl = document.getElementById('marisa-beam');
+  if (marisaBeamEl) { marisaBeamEl.classList.remove('active'); marisaBeamEl.style.width = '0px'; }
+  const marisaChargeEl = document.getElementById('marisa-charge');
+  if (marisaChargeEl) marisaChargeEl.classList.remove('active');
+  const bombFlashEl = document.getElementById('bomb-flash');
+  if (bombFlashEl) bombFlashEl.classList.remove('active');
+  state.bombSequenceActive = false;
+
   const oldMsg = document.getElementById('endmsg');
   if (oldMsg) oldMsg.remove();
 
@@ -1963,6 +4074,9 @@ function initGame(startWave) {
   state.player.barriers = 3;
   state.player.goldenHearts = 0;
   state.player.bombs = BOMB_START_COUNT;
+  state.player.bombCooldown = 0;
+  state.bombSequenceActive = false;
+  state.runElapsedMs = 0;
   state.activeEffects.speedUp = 0;
   state.activeEffects.sizeUp  = 0;
   _dropTimer = 0;
@@ -1978,10 +4092,18 @@ function initGame(startWave) {
   state.player.targetY  = 180;
   state.player.hp       = state.player.maxHp;
   state.player.lastShot = 0;
-  state.currentWave     = (typeof startWave === 'number') ? startWave : 0;
+  state.currentWave = (typeof startWave === 'number')
+  ? startWave
+  : DEBUG_START_WAVE;
   lastMouseX = null; lastMouseY = null;
 
   spawnWave(state.currentWave);
+  
+  vfx('stage_start', {
+  characterId: state.player.characterId,
+  wave: state.currentWave,
+});
+
   state.running  = true;
   state.lastTime = performance.now();
   requestAnimationFrame(gameLoop);

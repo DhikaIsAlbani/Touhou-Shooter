@@ -1,6 +1,7 @@
 # Dhika's Touhou Shooter
 
-**Current development revision — September 2026**  
+**Current development revision — v1.1**
+
 A Touhou-inspired 2D bullet hell / danmaku game and modular gameplay framework built with HTML, CSS, and Vanilla JavaScript.
 
 > This project is both a playable browser game and an ongoing exploration of game-system architecture, reusable gameplay logic, and direct experimentation.
@@ -17,6 +18,11 @@ The architecture is separated into:
 - `layout.js` — responsive scaling, viewport adaptation, and trackpad layout.
 - `script.js` — gameplay engine, characters, enemies, bullets, waves, items, bosses, bombs, save data, and game loop.
 - `menu.js` — startup/lobby flow, Story Mode, character selection, settings, pause flow, audio manager, and credits.
+- `endless.js` — generated Endless Mode waves, scoring, difficulty ramp, and records.
+- `fx.js` — gameplay particles, impact effects, screen shake, hit-stop, slow motion, and banners.
+- `safety.js` — runtime error recovery, run-scoped timers, watchdogs, auto-pause, and quality management.
+- `preloader.js` and `preload-manifest.js` — asset loading screen and weighted loading progress.
+- `sfx-manifest.json` and `voice-manifest.json` — sound-effect and voice asset maps.
 - `style.css` — gameplay presentation, responsive UI, menu styling, bomb effects, HUD, and visual-effect animation.
 
 > **Build reusable systems first, then expand the content around them.**
@@ -44,7 +50,7 @@ The campaign is currently the main playable mode.
 
 ### Endless Mode
 
-Endless Mode already exists in the menu architecture, but is currently presented as **Coming Soon** and is not yet playable.
+Endless Mode is playable and generates enemy waves continuously. Its difficulty ramps with the run, and its score combines enemy defeats, graze, and wave bonuses. The mode records best and most recent scores separately and does not use or overwrite Story Mode progress. Endless runs currently do not include bosses.
 
 ---
 
@@ -150,6 +156,18 @@ The framework also supports persistent lasers; Reisen currently uses a dedicated
 `TRAIL_DEFS` provides configurable projectile trails with particle count, spacing, color gradients, fading, size, and per-projectile trail keys.
 
 Current implementations include Reimu's needle and Yin-Yang orb trails.
+
+## Effects, Simulation, and Runtime Safety
+
+The v1.1 effects system adds hit sparks, enemy and boss defeat bursts, pickup effects, graze sparks, barrier breaks, revive effects, bomb impacts, and on-screen wave and boss-warning banners. Screen shake follows the in-game setting and reduced-motion preference. Hit-stop and short slow-motion effects add impact to combat events.
+
+Gameplay uses a fixed 60 Hz simulation step with a frame-lag clamp. Circular hitboxes use swept collision checks to reduce missed collisions at high speeds. Player hit invulnerability, bullet clearing after a hit, and graze detection are part of the combat loop.
+
+The runtime safety layer catches errors and offers recovery options, scopes timers to the active run, pauses when the page is hidden, and watches for stalled loops or bomb sequences. The preloader reports asset-loading progress and includes retry and continue options. Adaptive quality settings help reduce effects on slower devices.
+
+## Audio
+
+The game includes mapped sound effects and character ultimate voice cues. `sfx-manifest.json` and `voice-manifest.json` map the audio assets, and the audio manager follows the in-game volume and mute settings. The voice package includes ultimate cut-in and attack cues; idle and combat voice playback is not wired yet.
 
 ---
 
@@ -346,6 +364,13 @@ index.html
 layout.js
 script.js
 menu.js
+endless.js
+fx.js
+safety.js
+preloader.js
+preload-manifest.js
+sfx-manifest.json
+voice-manifest.json
 style.css
 assets/
 ├── background/
@@ -357,7 +382,11 @@ assets/
 │   ├── spirits/
 │   └── youkai/
 ├── bgms/
+├── sfx/
+├── voices/
 └── vfx/
+licenses/
+tools/
 ```
 
 The codebase keeps layout, gameplay, menu/audio, presentation, and DOM structure in their respective files instead of combining everything into one script.
@@ -385,13 +414,10 @@ The framework is intended to allow additional characters, attacks, enemies, stag
 
 Planned or unfinished areas include:
 
-- Playable Endless Mode
 - Additional stages/campaign content
 - Difficulty selection
-- Scoring and score-based progression
 - Replay system
 - Achievement system
-- Character voice assets
 - Additional music/audio assets
 - More playable characters
 - More enemy and boss encounters

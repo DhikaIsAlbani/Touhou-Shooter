@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Touhou Shooter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- BOOT / DOWNLOAD SCREEN (preloader.js) -->
+  <div id="boot-screen" role="status" aria-live="polite">
+    <img class="boot-title" src="assets/imgs/game_title.png" alt="Touhou Shooter">
+    <p class="boot-head">Preparing your game…</p>
+    <div class="boot-track"><div id="boot-bar"></div></div>
+    <div class="boot-row"><span id="boot-pct">0%</span><span id="boot-mb"></span></div>
+    <p id="boot-file" class="boot-file">Starting…</p>
+    <p id="boot-note" class="boot-note"></p>
+    <div class="boot-actions">
+      <button id="boot-retry" class="menu-btn menu-btn--small" hidden>RETRY</button>
+      <button id="boot-skip" class="menu-btn menu-btn--small menu-btn--ghost" hidden>CONTINUE ANYWAY</button>
+    </div>
+    <p id="boot-tip" class="boot-tip"></p>
+  </div>
+  <!-- Lobby BGM: starts immediately but muted until the first user interaction. -->
+  <audio
+    id="lobby-bgm"
+    src="assets/bgms/lsnd.mp3"
+    autoplay
+    muted
+    loop
+    preload="auto">
+  </audio>
+  <!-- ═══════════ MENU SYSTEM (menu.js) ═══════════
+       Deliberately kept OUTSIDE .Gameframe as its own fixed, full-viewport
+       overlay so it can never interfere with the game's own coordinate
+       space, entity layering, or layout.js's scaling of the frame. -->
+  <div id="menu-overlay">
+
+    <!-- STARTUP -->
+    <div class="menu-screen" id="screen-startup">
+      <img class="menu-title menu-title--image" src="assets/imgs/game_title.png" alt="Touhou Shooter">
+      <div class="char-preview-wrap" id="startupPreviewWrap"></div>
+      <button class="menu-btn menu-btn--accent" id="btn-start">START</button>
+      <button class="menu-btn menu-btn--ghost menu-btn--small" id="btn-exit">EXIT</button>
+      <p class="menu-hint" id="exit-hint">Your browser won't let a page close its own tab — you can close it manually.</p>
+    </div>
+
+    <!-- LOBBY -->
+    <div class="menu-screen" id="screen-lobby">
+      <h2 class="menu-title">MAIN MENU</h2>
+      <p class="menu-scoreline"></p>
+      <div class="menu-btn-stack">
+        <button class="menu-btn" id="btn-modes">MODES</button>
+        <button class="menu-btn" id="btn-characters">CHARACTERS</button>
+        <button class="menu-btn" id="btn-settings-lobby">SETTINGS</button>
+      </div>
+      <button class="menu-return" id="btn-lobby-return">← RETURN</button>
+    </div>
+
+    <!-- MODE SELECT -->
+    <div class="menu-screen" id="screen-modes">
+      <h2 class="menu-title">SELECT MODE</h2>
+      <div class="menu-btn-stack">
+        <button class="menu-btn" id="btn-mode-story">STORY</button>
+        <button class="menu-btn" id="btn-mode-endless">ENDLESS</button>
+      </div>
+      <button class="menu-return" id="btn-modes-return">← RETURN</button>
+    </div>
+
+    <!-- STORY SUBMENU -->
+    <div class="menu-screen" id="screen-story">
+      <h2 class="menu-title">STORY MODE</h2>
+      <div class="menu-btn-stack">
+        <button class="menu-btn" id="btn-story-new">NEW GAME</button>
+        <button class="menu-btn" id="btn-story-continue">CONTINUE</button>
+      </div>
+      <button class="menu-return" id="btn-story-return">← RETURN</button>
+    </div>
+
+    <!-- ENDLESS (placeholder) -->
+    <div class="menu-screen" id="screen-endless">
+      <h2 class="menu-title">ENDLESS MODE</h2>
+      <p class="menu-note">Survive as long as you can. No bosses — the game speeds up as your score grows.</p>
+      <p class="menu-scoreline"></p>
+      <div class="menu-btn-stack">
+        <button class="menu-btn menu-btn--accent" id="btn-endless-start">START ENDLESS</button>
+      </div>
+      <button class="menu-return" id="btn-endless-return">← RETURN</button>
+    </div>
+
+    <!-- CHARACTERS -->
+    <div class="menu-screen" id="screen-characters">
+      <h2 class="menu-title">CHARACTERS</h2>
+      <div class="char-preview-wrap char-preview-wrap--large" id="charSelectImgWrap"></div>
+      <div class="char-select-name" id="charSelectName">Reimu</div>
+      <div class="char-thumb-row" id="charThumbRow"></div>
+      <button class="menu-return" id="btn-characters-return">← RETURN</button>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="menu-screen" id="screen-settings">
+      <h2 class="menu-title">SETTINGS</h2>
+      <div class="settings-list">
+        <p class="settings-group-label">AUDIO</p>
+        <label class="settings-row">SFX
+          <input type="range" min="0" max="100" id="vol-sfx" class="settings-slider">
+        </label>
+        <label class="settings-row">BACKSOUND
+          <input type="range" min="0" max="100" id="vol-bgm" class="settings-slider">
+        </label>
+        <label class="settings-row">VOICES
+          <input type="range" min="0" max="100" id="vol-voice" class="settings-slider">
+        </label>
+        <label class="settings-toggle-row">
+          <span>Mute All Audio</span>
+          <span class="switch"><input type="checkbox" id="toggle-mute-all"><span class="switch-track"></span></span>
+        </label>
+
+        <p class="settings-group-label">DISPLAY</p>
+        <label class="settings-toggle-row">
+          <span>Screen Shake</span>
+          <span class="switch"><input type="checkbox" id="toggle-shake"><span class="switch-track"></span></span>
+        </label>
+        <label class="settings-toggle-row">
+          <span>Visual Effects</span>
+          <span class="switch"><input type="checkbox" id="toggle-vfx"><span class="switch-track"></span></span>
+        </label>
+        <label class="settings-toggle-row">
+          <span>Effects Quality</span>
+          <select id="select-quality" class="settings-select">
+            <option value="auto">Auto</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label class="settings-toggle-row">
+          <span>Show Hitbox Core</span>
+          <span class="switch"><input type="checkbox" id="toggle-core"><span class="switch-track"></span></span>
+        </label>
+        <label class="settings-toggle-row">
+          <span>Show FPS</span>
+          <span class="switch"><input type="checkbox" id="toggle-fps"><span class="switch-track"></span></span>
+        </label>
+        <label class="settings-toggle-row">
+          <span>Show Run Timer</span>
+          <span class="switch"><input type="checkbox" id="toggle-timer"><span class="switch-track"></span></span>
+        </label>
+
+        <p class="settings-group-label">CONTROLS</p>
+        <label class="settings-toggle-row">
+          <span>Mousepad <em class="settings-hint">(PC: arrow keys/WASD when off)</em></span>
+          <span class="switch"><input type="checkbox" id="toggle-mousepad"><span class="switch-track"></span></span>
+        </label>
+      </div>
+      <a href="https://github.com/DhikaIsAlbani" class="settings-link" id="github-link" target="_blank">GitHub ↗</a>
+      <details class="settings-version">
+        <summary>Version 1.1</summary>
+        <p>1.1 — Endless Mode, new effects &amp; screen shake, hit-stop, fixed-step engine (same speed on every screen), smaller fair hitbox + graze, loading screen, crash-safe recovery.</p>
+      </details>
+      <button class="menu-btn menu-btn--ghost menu-btn--small" id="btn-settings-about">ABOUT &amp; CREDITS</button>
+      <button class="menu-return" id="btn-settings-return">← RETURN</button>
+    </div>
+
+    <!-- ABOUT & CREDITS -->
+    <div class="menu-screen" id="screen-about">
+      <h2 class="menu-title">ABOUT &amp; CREDITS</h2>
+      <div class="about-content">
+        <p class="about-section-title">Disclaimer</p>
+        <p class="about-text">This is an unofficial, free-to-play, non-commercial fan work based on the Touhou Project.
+          Touhou Project and its original characters, settings, music, and other original elements belong to
+          their respective rights holders, including Team Shanghai Alice / ZUN. This project does not claim
+          ownership of Touhou or other third-party works and is not affiliated with or endorsed by Team Shanghai Alice.</p>
+
+        <p class="about-section-title">Original Content</p>
+        <p class="about-text">Original gameplay code, game design, original enemy concepts/patterns, and other original
+          additions created for this fangame are by Dhika unless otherwise credited. Some visual assets were
+          created with AI image-generation assistance from ChatGPT (OpenAI). Coding assistance was also provided by Claude (Anthropic).</p>
+
+        <p class="about-section-title">License</p>
+        <p class="about-text">Original code in this project is released under the MIT License. The MIT License applies only
+          to original code and contributions that are explicitly covered by it; it does not grant rights to
+          Touhou Project material, third-party assets, music, trademarks, or other copyrighted works included
+          in or referenced by the fangame. See the LICENSE file for the full terms.</p>
+
+        <p class="about-section-title">Music</p>
+        <p class="about-text">Lobby/game music includes a Suno-assisted remix/arrangement based on the Touhou Project
+          source track associated with Yuyuko Saigyouji's theme. The source Touhou music remains the property
+          of its respective rights holders. Suno was used as a music-generation/arrangement tool.</p>
+
+        <p class="about-section-title">Credits</p>
+        <ul class="about-credit-list">
+          <li>Dhika — creator, direction, design &amp; original game content</li>
+          <li>ChatGPT (OpenAI) — AI-assisted coding &amp; image-generation assistance</li>
+          <li>Claude (Anthropic) — AI-assisted coding</li>
+          <li>Suno — music-generation/arrangement assistance</li>
+          <li>Touhou Project — original source material by Team Shanghai Alice / ZUN</li>
+        </ul>
+
+        <p class="about-text" style="margin-top:10px;">This fangame is provided free of charge. No payment, sale, or ownership claim is made over Touhou Project or other third-party works used or referenced by this project.</p>
+      </div>
+      <button class="menu-return" id="btn-about-return">← RETURN</button>
+    </div>
+
+    <!-- PAUSE (shown during gameplay) -->
+    <div class="menu-screen" id="screen-pause">
+      <h2 class="menu-title">PAUSED</h2>
+      <div class="menu-btn-stack">
+        <button class="menu-btn" id="btn-pause-resume">RESUME</button>
+        <button class="menu-btn" id="btn-pause-settings">SETTINGS</button>
+        <button class="menu-btn menu-btn--danger" id="btn-pause-exit">EXIT TO LOBBY</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Persistent bottom-right shortcut: opens Settings on the Lobby, opens Pause in-game.
+       Lives outside #menu-overlay so it stays visible while the overlay itself is hidden
+       during live gameplay. -->
+  <button class="menu-shortcut" id="btn-settings-shortcut" title="Settings">⚙</button>
+
+  <!-- Bomb button (placeholder mechanic) — visible only during live gameplay. -->
+  <button class="menu-shortcut menu-shortcut--left" id="btn-bomb" title="Bomb">💣</button>
+
+  <section class="Gameframe">
+
+  <video
+    id="game-background"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+  >
+    <source src="./assets/background/hakugyokurou_live.mp4" type="video/mp4">
+  </video>
+
+  <div class="cloud-layer"></div>
+
+  <div id="perf-overlay">
+    <span id="fps-readout" style="display:none;">FPS 0</span>
+    <span id="timer-readout">0:00</span>
+  </div>
+
+  <div class="character">
+    <span></span>
+  </div>
+    <!-- Bomb sequence: white flash + per-character cut-in video (see triggerBomb()
+         in script.js). Hidden unless a bomb is active. -->
+    <video id="bomb-cutin" src="./assets/vfx/reimu_bomb_cutin_600x400.mp4" playsinline preload="auto"></video>
+    <video id="marisa-bomb-cutin" src="./assets/vfx/marisa_bomb_cutin_600x400.mp4" playsinline preload="auto"></video>
+    <video id="yukari-bomb-cutin" src="./assets/vfx/yukari_bomb_cutin_600x400.mp4" playsinline preload="auto"></video>
+    <video id="youmu-bomb-cutin" src="./assets/vfx/youmu_bomb_cutin_600x400.mp4" playsinline preload="auto"></video>
+    <video id="reisen-bomb-cutin" src="./assets/vfx/reisen_bomb_cutin_600x400.mp4" playsinline preload="auto"></video>
+    <div id="bomb-flash"></div>
+    <!-- Marisa "Master Spark" — a dedicated beam element (not her bullet
+         texture); see runMarisaBombSequence() in script.js. -->
+    <div id="marisa-charge"></div>
+    <div id="marisa-beam"></div>
+    <!-- Yukari's eye creatures are created/removed dynamically in JS
+         (one per captured enemy) — see runYukariBombSequence(). -->
+    <!-- Youmu's ultimate slash cuts are created/removed dynamically in JS
+         (.youmu-ultimate-slash, independent of state.playerBullets) — see
+         runYoumuBombSequence(). -->
+    <!-- Reisen's ultimate tracking bullets are created/removed dynamically
+         in JS (.reisen-ultimate-bullet, independent of state.playerBullets
+         and her normal laser) — see runReisenBombSequence(). -->
+  </section>
+  <div class="mousetrackpad"></div>
+  <div class="projectiles">
+    <span class="user-bullets"></span>
+    <span class="enemy-bullets"></span>
+  </div>
+  <div class="data">
+    <div class="userhearts"></div>
+    <div class="enemyhealth"></div>
+  </div>
+<div id="bossbar" style="display:none;">
+  <div id="bossbar-name"></div>
+  <div id="bossbar-track">
+    <div id="bossbar-fill"></div>
+  </div>
+  <div id="bossbar-phase"></div>
+</div>
+
+  <script src="layout.js"></script>
+  <script src="safety.js"></script>
+  <script src="script.js"></script>
+  <script src="endless.js"></script>
+  <script src="menu.js"></script>
+  <script src="fx.js"></script>
+  <script src="preload-manifest.js"></script>
+  <script src="preloader.js"></script>
+</body>
+</html>

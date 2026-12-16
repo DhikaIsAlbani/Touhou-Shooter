@@ -1,0 +1,1061 @@
+{
+  "project": "Touhou Shooter",
+  "merge": {
+    "base_project": "Touhou Shooter.zip",
+    "sfx_expansion": "Touhou-Shooter-SFX-Expansion-V2.zip",
+    "policy": "Preserve existing project files and BGM; add only non-conflicting SFX assets; identical duplicate SFX files reused.",
+    "copied_new_sfx_assets": [
+      "reisen_lockon_2.mp3",
+      "youmu_final_slash_1.mp3",
+      "ui_click_4.ogg",
+      "bomb_1.ogg",
+      "pickup_2.mp3",
+      "boss_phase_3.mp3",
+      "boss_phase_4.mp3",
+      "player_hit_2.ogg",
+      "ui_back_1.ogg",
+      "pause_3.ogg",
+      "enemy_shoot_2.ogg",
+      "boss_death_5.ogg",
+      "pickup_4.mp3",
+      "boss_hit_2.ogg",
+      "barrier_break_4.ogg",
+      "player_shoot_3.mp3",
+      "ui_back_2.ogg",
+      "yukari_eye_open_2.mp3",
+      "bullet_hit_5.ogg",
+      "barrier_break_3.ogg",
+      "ui_confirm_4.ogg",
+      "enemy_death_3.ogg",
+      "boss_enter_2.ogg",
+      "player_hit_1.ogg",
+      "golden_heart_3.mp3",
+      "bullet_hit_2.ogg",
+      "ui_click_3.ogg",
+      "golden_heart_2.mp3",
+      "boss_warning_1.ogg",
+      "boss_death_1.ogg",
+      "pause_1.ogg",
+      "yukari_eye_appear_1.ogg",
+      "bullet_hit_3.ogg",
+      "enemy_shoot_4.ogg",
+      "game_over_1.mp3",
+      "boss_warning_2.ogg",
+      "barrier_break_2.ogg",
+      "ui_confirm_3.ogg",
+      "player_hit_5.ogg",
+      "golden_heart_6.mp3",
+      "stage_start_3.mp3",
+      "youmu_final_slash_3.mp3",
+      "ui_back_3.ogg",
+      "yukari_eye_appear_2.ogg",
+      "ui_error_2.ogg",
+      "reisen_launch_1.mp3",
+      "enemy_death_2.ogg",
+      "ui_error_1.ogg",
+      "player_death_2.ogg",
+      "stage_start_1.mp3",
+      "ui_click_1.ogg",
+      "stage_start_2.mp3",
+      "boss_phase_7.mp3",
+      "yukari_eye_open_3.mp3",
+      "enemy_death_5.ogg",
+      "boss_death_3.ogg",
+      "player_hit_3.ogg",
+      "bullet_hit_4.ogg",
+      "enemy_hit_3.ogg",
+      "boss_enter_1.ogg",
+      "player_shoot_2.mp3",
+      "enemy_spawn_2.ogg",
+      "youmu_slash_barrage_1.ogg",
+      "ui_error_3.ogg",
+      "enemy_death_4.ogg",
+      "enemy_shoot_5.ogg",
+      "ui_back_4.ogg",
+      "pickup_3.mp3",
+      "ui_click_2.ogg",
+      "pickup_1.mp3",
+      "reisen_lockon_1.mp3",
+      "enemy_shoot_3.ogg",
+      "youmu_slash_barrage_2.ogg",
+      "boss_hit_1.ogg",
+      "enemy_hit_4.ogg",
+      "boss_hit_5.ogg",
+      "golden_heart_4.mp3",
+      "boss_enter_3.ogg",
+      "boss_phase_2.mp3",
+      "golden_heart_1.mp3",
+      "enemy_hit_5.ogg",
+      "boss_phase_1.mp3",
+      "enemy_death_1.ogg",
+      "boss_enter_5.ogg",
+      "enemy_shoot_1.ogg",
+      "reisen_launch_3.mp3",
+      "ui_confirm_1.ogg",
+      "youmu_slash_barrage_3.ogg",
+      "bullet_hit_1.ogg",
+      "boss_death_2.ogg",
+      "player_hit_4.ogg",
+      "barrier_break_1.ogg",
+      "player_shoot_1.mp3",
+      "enemy_hit_1.ogg",
+      "player_death_1.ogg",
+      "reisen_lockon_3.mp3",
+      "yukari_eye_open_1.mp3",
+      "boss_warning_3.ogg",
+      "boss_death_4.ogg",
+      "boss_enter_4.ogg",
+      "pause_4.ogg",
+      "reisen_launch_2.mp3",
+      "pause_2.ogg",
+      "golden_heart_5.mp3",
+      "boss_phase_5.mp3",
+      "enemy_spawn_3.ogg",
+      "enemy_spawn_1.ogg",
+      "boss_hit_3.ogg",
+      "pickup_6.mp3",
+      "ui_confirm_2.ogg",
+      "boss_phase_6.mp3",
+      "boss_hit_4.ogg",
+      "enemy_hit_2.ogg",
+      "enemy_spawn_4.ogg",
+      "yukari_eye_appear_3.ogg",
+      "youmu_final_slash_2.mp3",
+      "ui_error_4.ogg",
+      "game_over_2.mp3",
+      "ui_click_5.ogg",
+      "pickup_5.mp3",
+      "bomb_2.ogg"
+    ],
+    "reused_identical_sfx_assets": [
+      "wave_clear.ogg",
+      "victory.ogg",
+      "player_revive.mp3"
+    ],
+    "unresolved_conflicts": []
+  },
+  "existing_manifest": [
+    {
+      "event": "ui_click",
+      "file": "assets/sfx/ui_click.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/click_001.ogg"
+    },
+    {
+      "event": "ui_confirm",
+      "file": "assets/sfx/ui_confirm.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/confirmation_001.ogg"
+    },
+    {
+      "event": "ui_back",
+      "file": "assets/sfx/ui_back.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/back_001.ogg"
+    },
+    {
+      "event": "pause",
+      "file": "assets/sfx/pause.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/minimize_001.ogg"
+    },
+    {
+      "event": "player_shoot",
+      "file": "assets/sfx/player_shoot.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser1.mp3"
+    },
+    {
+      "event": "player_hit",
+      "file": "assets/sfx/player_hit.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_medium_000.ogg"
+    },
+    {
+      "event": "player_death",
+      "file": "assets/sfx/player_death.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/lowFrequency_explosion_000.ogg"
+    },
+    {
+      "event": "player_revive",
+      "file": "assets/sfx/player_revive.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp3.mp3"
+    },
+    {
+      "event": "enemy_shoot",
+      "file": "assets/sfx/enemy_shoot.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserSmall_001.ogg"
+    },
+    {
+      "event": "enemy_hit",
+      "file": "assets/sfx/enemy_hit.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactGeneric_light_001.ogg"
+    },
+    {
+      "event": "enemy_death",
+      "file": "assets/sfx/enemy_death.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_001.ogg"
+    },
+    {
+      "event": "pickup",
+      "file": "assets/sfx/pickup.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp1.mp3"
+    },
+    {
+      "event": "golden_heart",
+      "file": "assets/sfx/golden_heart.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp7.mp3"
+    },
+    {
+      "event": "barrier_break",
+      "file": "assets/sfx/barrier_break.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_004.ogg"
+    },
+    {
+      "event": "bomb",
+      "file": "assets/sfx/bomb.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/lowFrequency_explosion_001.ogg"
+    },
+    {
+      "event": "boss_warning",
+      "file": "assets/sfx/boss_warning.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_002.ogg"
+    },
+    {
+      "event": "boss_phase",
+      "file": "assets/sfx/boss_phase.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp4.mp3"
+    },
+    {
+      "event": "boss_hit",
+      "file": "assets/sfx/boss_hit.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactMetal_heavy_001.ogg"
+    },
+    {
+      "event": "boss_death",
+      "file": "assets/sfx/boss_death.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_004.ogg"
+    },
+    {
+      "event": "wave_clear",
+      "file": "assets/sfx/wave_clear.ogg",
+      "source_archive": "kenney_music-jingles.zip",
+      "source_file": "Audio/8-Bit jingles/jingles_NES04.ogg"
+    },
+    {
+      "event": "victory",
+      "file": "assets/sfx/victory.ogg",
+      "source_archive": "kenney_music-jingles.zip",
+      "source_file": "Audio/8-Bit jingles/jingles_NES12.ogg"
+    },
+    {
+      "event": "youmu_final_slash",
+      "file": "assets/sfx/youmu_final_slash.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "zap1.mp3"
+    },
+    {
+      "event": "youmu_slash_barrage",
+      "file": "assets/sfx/youmu_slash_barrage.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserLarge_001.ogg"
+    },
+    {
+      "event": "yukari_eye_appear",
+      "file": "assets/sfx/yukari_eye_appear.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_001.ogg"
+    },
+    {
+      "event": "yukari_eye_open",
+      "file": "assets/sfx/yukari_eye_open.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump3.mp3"
+    },
+    {
+      "event": "reisen_lockon",
+      "file": "assets/sfx/reisen_lockon.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump1.mp3"
+    },
+    {
+      "event": "reisen_bomb_end",
+      "file": "assets/sfx/bomb.ogg",
+      "alias_of": "bomb"
+    },
+    {
+      "event": "reisen_launch",
+      "file": "assets/sfx/player_shoot.mp3",
+      "alias_of": "player_shoot"
+    },
+    {
+      "event": "yukari_bomb_end",
+      "file": "assets/sfx/bomb.ogg",
+      "alias_of": "bomb"
+    },
+    {
+      "event": "youmu_bomb_end",
+      "file": "assets/sfx/wave_clear.ogg",
+      "alias_of": "wave_clear"
+    }
+  ],
+  "sfx_expansion_v2": [
+    {
+      "file": "assets/sfx/player_shoot_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser1.mp3",
+      "event_hint": "player_shoot"
+    },
+    {
+      "file": "assets/sfx/player_shoot_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser2.mp3",
+      "event_hint": "player_shoot"
+    },
+    {
+      "file": "assets/sfx/player_shoot_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser3.mp3",
+      "event_hint": "player_shoot"
+    },
+    {
+      "file": "assets/sfx/enemy_shoot_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserSmall_000.ogg",
+      "event_hint": "enemy_shoot"
+    },
+    {
+      "file": "assets/sfx/enemy_shoot_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserSmall_001.ogg",
+      "event_hint": "enemy_shoot"
+    },
+    {
+      "file": "assets/sfx/enemy_shoot_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserSmall_002.ogg",
+      "event_hint": "enemy_shoot"
+    },
+    {
+      "file": "assets/sfx/enemy_shoot_4.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserSmall_003.ogg",
+      "event_hint": "enemy_shoot"
+    },
+    {
+      "file": "assets/sfx/enemy_shoot_5.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserSmall_004.ogg",
+      "event_hint": "enemy_shoot"
+    },
+    {
+      "file": "assets/sfx/bullet_hit_1.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactGeneric_light_000.ogg",
+      "event_hint": "bullet_hit"
+    },
+    {
+      "file": "assets/sfx/bullet_hit_2.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactGeneric_light_001.ogg",
+      "event_hint": "bullet_hit"
+    },
+    {
+      "file": "assets/sfx/bullet_hit_3.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactGeneric_light_002.ogg",
+      "event_hint": "bullet_hit"
+    },
+    {
+      "file": "assets/sfx/bullet_hit_4.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactGeneric_light_003.ogg",
+      "event_hint": "bullet_hit"
+    },
+    {
+      "file": "assets/sfx/bullet_hit_5.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactGeneric_light_004.ogg",
+      "event_hint": "bullet_hit"
+    },
+    {
+      "file": "assets/sfx/enemy_hit_1.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_medium_000.ogg",
+      "event_hint": "enemy_hit"
+    },
+    {
+      "file": "assets/sfx/enemy_hit_2.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_medium_001.ogg",
+      "event_hint": "enemy_hit"
+    },
+    {
+      "file": "assets/sfx/enemy_hit_3.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_medium_002.ogg",
+      "event_hint": "enemy_hit"
+    },
+    {
+      "file": "assets/sfx/enemy_hit_4.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_medium_003.ogg",
+      "event_hint": "enemy_hit"
+    },
+    {
+      "file": "assets/sfx/enemy_hit_5.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_medium_004.ogg",
+      "event_hint": "enemy_hit"
+    },
+    {
+      "file": "assets/sfx/player_hit_1.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_heavy_000.ogg",
+      "event_hint": "player_hit"
+    },
+    {
+      "file": "assets/sfx/player_hit_2.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_heavy_001.ogg",
+      "event_hint": "player_hit"
+    },
+    {
+      "file": "assets/sfx/player_hit_3.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_heavy_002.ogg",
+      "event_hint": "player_hit"
+    },
+    {
+      "file": "assets/sfx/player_hit_4.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_heavy_003.ogg",
+      "event_hint": "player_hit"
+    },
+    {
+      "file": "assets/sfx/player_hit_5.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactSoft_heavy_004.ogg",
+      "event_hint": "player_hit"
+    },
+    {
+      "file": "assets/sfx/enemy_death_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_000.ogg",
+      "event_hint": "enemy_death"
+    },
+    {
+      "file": "assets/sfx/enemy_death_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_001.ogg",
+      "event_hint": "enemy_death"
+    },
+    {
+      "file": "assets/sfx/enemy_death_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_002.ogg",
+      "event_hint": "enemy_death"
+    },
+    {
+      "file": "assets/sfx/enemy_death_4.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_003.ogg",
+      "event_hint": "enemy_death"
+    },
+    {
+      "file": "assets/sfx/enemy_death_5.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_004.ogg",
+      "event_hint": "enemy_death"
+    },
+    {
+      "file": "assets/sfx/boss_hit_1.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactMetal_heavy_000.ogg",
+      "event_hint": "boss_hit"
+    },
+    {
+      "file": "assets/sfx/boss_hit_2.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactMetal_heavy_001.ogg",
+      "event_hint": "boss_hit"
+    },
+    {
+      "file": "assets/sfx/boss_hit_3.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactMetal_heavy_002.ogg",
+      "event_hint": "boss_hit"
+    },
+    {
+      "file": "assets/sfx/boss_hit_4.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactMetal_heavy_003.ogg",
+      "event_hint": "boss_hit"
+    },
+    {
+      "file": "assets/sfx/boss_hit_5.ogg",
+      "source_archive": "kenney_impact-sounds.zip",
+      "source_file": "Audio/impactMetal_heavy_004.ogg",
+      "event_hint": "boss_hit"
+    },
+    {
+      "file": "assets/sfx/boss_death_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_000.ogg",
+      "event_hint": "boss_death"
+    },
+    {
+      "file": "assets/sfx/boss_death_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_001.ogg",
+      "event_hint": "boss_death"
+    },
+    {
+      "file": "assets/sfx/boss_death_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_002.ogg",
+      "event_hint": "boss_death"
+    },
+    {
+      "file": "assets/sfx/boss_death_4.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_003.ogg",
+      "event_hint": "boss_death"
+    },
+    {
+      "file": "assets/sfx/boss_death_5.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/explosionCrunch_004.ogg",
+      "event_hint": "boss_death"
+    },
+    {
+      "file": "assets/sfx/player_death_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/lowFrequency_explosion_000.ogg",
+      "event_hint": "player_death"
+    },
+    {
+      "file": "assets/sfx/player_death_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/lowFrequency_explosion_001.ogg",
+      "event_hint": "player_death"
+    },
+    {
+      "file": "assets/sfx/enemy_spawn_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_000.ogg",
+      "event_hint": "enemy_spawn"
+    },
+    {
+      "file": "assets/sfx/enemy_spawn_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_001.ogg",
+      "event_hint": "enemy_spawn"
+    },
+    {
+      "file": "assets/sfx/enemy_spawn_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_002.ogg",
+      "event_hint": "enemy_spawn"
+    },
+    {
+      "file": "assets/sfx/enemy_spawn_4.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_003.ogg",
+      "event_hint": "enemy_spawn"
+    },
+    {
+      "file": "assets/sfx/boss_warning_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/computerNoise_000.ogg",
+      "event_hint": "boss_warning"
+    },
+    {
+      "file": "assets/sfx/boss_warning_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/computerNoise_001.ogg",
+      "event_hint": "boss_warning"
+    },
+    {
+      "file": "assets/sfx/boss_warning_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/computerNoise_002.ogg",
+      "event_hint": "boss_warning"
+    },
+    {
+      "file": "assets/sfx/boss_enter_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/impactMetal_000.ogg",
+      "event_hint": "boss_enter"
+    },
+    {
+      "file": "assets/sfx/boss_enter_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/impactMetal_001.ogg",
+      "event_hint": "boss_enter"
+    },
+    {
+      "file": "assets/sfx/boss_enter_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/impactMetal_002.ogg",
+      "event_hint": "boss_enter"
+    },
+    {
+      "file": "assets/sfx/boss_enter_4.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/impactMetal_003.ogg",
+      "event_hint": "boss_enter"
+    },
+    {
+      "file": "assets/sfx/boss_enter_5.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/impactMetal_004.ogg",
+      "event_hint": "boss_enter"
+    },
+    {
+      "file": "assets/sfx/boss_phase_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp1.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/boss_phase_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp2.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/boss_phase_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp3.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/boss_phase_4.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp4.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/boss_phase_5.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp5.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/boss_phase_6.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp6.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/boss_phase_7.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp7.mp3",
+      "event_hint": "boss_phase"
+    },
+    {
+      "file": "assets/sfx/pickup_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp1.mp3",
+      "event_hint": "pickup"
+    },
+    {
+      "file": "assets/sfx/pickup_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp2.mp3",
+      "event_hint": "pickup"
+    },
+    {
+      "file": "assets/sfx/pickup_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp3.mp3",
+      "event_hint": "pickup"
+    },
+    {
+      "file": "assets/sfx/pickup_4.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp4.mp3",
+      "event_hint": "pickup"
+    },
+    {
+      "file": "assets/sfx/pickup_5.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp5.mp3",
+      "event_hint": "pickup"
+    },
+    {
+      "file": "assets/sfx/pickup_6.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp6.mp3",
+      "event_hint": "pickup"
+    },
+    {
+      "file": "assets/sfx/golden_heart_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp7.mp3",
+      "event_hint": "golden_heart"
+    },
+    {
+      "file": "assets/sfx/golden_heart_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp8.mp3",
+      "event_hint": "golden_heart"
+    },
+    {
+      "file": "assets/sfx/golden_heart_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp9.mp3",
+      "event_hint": "golden_heart"
+    },
+    {
+      "file": "assets/sfx/golden_heart_4.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp10.mp3",
+      "event_hint": "golden_heart"
+    },
+    {
+      "file": "assets/sfx/golden_heart_5.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp11.mp3",
+      "event_hint": "golden_heart"
+    },
+    {
+      "file": "assets/sfx/golden_heart_6.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "powerUp12.mp3",
+      "event_hint": "golden_heart"
+    },
+    {
+      "file": "assets/sfx/barrier_break_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_001.ogg",
+      "event_hint": "barrier_break"
+    },
+    {
+      "file": "assets/sfx/barrier_break_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_002.ogg",
+      "event_hint": "barrier_break"
+    },
+    {
+      "file": "assets/sfx/barrier_break_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_003.ogg",
+      "event_hint": "barrier_break"
+    },
+    {
+      "file": "assets/sfx/barrier_break_4.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_004.ogg",
+      "event_hint": "barrier_break"
+    },
+    {
+      "file": "assets/sfx/bomb_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/lowFrequency_explosion_000.ogg",
+      "event_hint": "bomb"
+    },
+    {
+      "file": "assets/sfx/bomb_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/lowFrequency_explosion_001.ogg",
+      "event_hint": "bomb"
+    },
+    {
+      "file": "assets/sfx/stage_start_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp1.mp3",
+      "event_hint": "stage_start"
+    },
+    {
+      "file": "assets/sfx/stage_start_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp2.mp3",
+      "event_hint": "stage_start"
+    },
+    {
+      "file": "assets/sfx/stage_start_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserUp3.mp3",
+      "event_hint": "stage_start"
+    },
+    {
+      "file": "assets/sfx/game_over_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserDown2.mp3",
+      "event_hint": "game_over"
+    },
+    {
+      "file": "assets/sfx/game_over_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaserDown3.mp3",
+      "event_hint": "game_over"
+    },
+    {
+      "file": "assets/sfx/ui_click_1.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/click_001.ogg",
+      "event_hint": "ui_click"
+    },
+    {
+      "file": "assets/sfx/ui_click_2.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/click_002.ogg",
+      "event_hint": "ui_click"
+    },
+    {
+      "file": "assets/sfx/ui_click_3.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/click_003.ogg",
+      "event_hint": "ui_click"
+    },
+    {
+      "file": "assets/sfx/ui_click_4.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/click_004.ogg",
+      "event_hint": "ui_click"
+    },
+    {
+      "file": "assets/sfx/ui_click_5.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/click_005.ogg",
+      "event_hint": "ui_click"
+    },
+    {
+      "file": "assets/sfx/ui_confirm_1.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/confirmation_001.ogg",
+      "event_hint": "ui_confirm"
+    },
+    {
+      "file": "assets/sfx/ui_confirm_2.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/confirmation_002.ogg",
+      "event_hint": "ui_confirm"
+    },
+    {
+      "file": "assets/sfx/ui_confirm_3.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/confirmation_003.ogg",
+      "event_hint": "ui_confirm"
+    },
+    {
+      "file": "assets/sfx/ui_confirm_4.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/confirmation_004.ogg",
+      "event_hint": "ui_confirm"
+    },
+    {
+      "file": "assets/sfx/ui_back_1.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/back_001.ogg",
+      "event_hint": "ui_back"
+    },
+    {
+      "file": "assets/sfx/ui_back_2.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/back_002.ogg",
+      "event_hint": "ui_back"
+    },
+    {
+      "file": "assets/sfx/ui_back_3.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/back_003.ogg",
+      "event_hint": "ui_back"
+    },
+    {
+      "file": "assets/sfx/ui_back_4.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/back_004.ogg",
+      "event_hint": "ui_back"
+    },
+    {
+      "file": "assets/sfx/pause_1.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/minimize_001.ogg",
+      "event_hint": "pause"
+    },
+    {
+      "file": "assets/sfx/pause_2.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/minimize_002.ogg",
+      "event_hint": "pause"
+    },
+    {
+      "file": "assets/sfx/pause_3.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/minimize_003.ogg",
+      "event_hint": "pause"
+    },
+    {
+      "file": "assets/sfx/pause_4.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/minimize_004.ogg",
+      "event_hint": "pause"
+    },
+    {
+      "file": "assets/sfx/ui_error_1.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/error_001.ogg",
+      "event_hint": "ui_error"
+    },
+    {
+      "file": "assets/sfx/ui_error_2.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/error_002.ogg",
+      "event_hint": "ui_error"
+    },
+    {
+      "file": "assets/sfx/ui_error_3.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/error_003.ogg",
+      "event_hint": "ui_error"
+    },
+    {
+      "file": "assets/sfx/ui_error_4.ogg",
+      "source_archive": "kenney_interface-sounds.zip",
+      "source_file": "Audio/error_004.ogg",
+      "event_hint": "ui_error"
+    },
+    {
+      "file": "assets/sfx/yukari_eye_appear_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_000.ogg",
+      "event_hint": "yukari_eye_appear"
+    },
+    {
+      "file": "assets/sfx/yukari_eye_appear_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_001.ogg",
+      "event_hint": "yukari_eye_appear"
+    },
+    {
+      "file": "assets/sfx/yukari_eye_appear_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/forceField_002.ogg",
+      "event_hint": "yukari_eye_appear"
+    },
+    {
+      "file": "assets/sfx/yukari_eye_open_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump1.mp3",
+      "event_hint": "yukari_eye_open"
+    },
+    {
+      "file": "assets/sfx/yukari_eye_open_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump2.mp3",
+      "event_hint": "yukari_eye_open"
+    },
+    {
+      "file": "assets/sfx/yukari_eye_open_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump3.mp3",
+      "event_hint": "yukari_eye_open"
+    },
+    {
+      "file": "assets/sfx/youmu_slash_barrage_1.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserLarge_000.ogg",
+      "event_hint": "youmu_slash_barrage"
+    },
+    {
+      "file": "assets/sfx/youmu_slash_barrage_2.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserLarge_001.ogg",
+      "event_hint": "youmu_slash_barrage"
+    },
+    {
+      "file": "assets/sfx/youmu_slash_barrage_3.ogg",
+      "source_archive": "kenney_sci-fi-sounds.zip",
+      "source_file": "Audio/laserLarge_002.ogg",
+      "event_hint": "youmu_slash_barrage"
+    },
+    {
+      "file": "assets/sfx/youmu_final_slash_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "zap1.mp3",
+      "event_hint": "youmu_final_slash"
+    },
+    {
+      "file": "assets/sfx/youmu_final_slash_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "zap2.mp3",
+      "event_hint": "youmu_final_slash"
+    },
+    {
+      "file": "assets/sfx/youmu_final_slash_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "zapTwoTone.mp3",
+      "event_hint": "youmu_final_slash"
+    },
+    {
+      "file": "assets/sfx/reisen_lockon_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump1.mp3",
+      "event_hint": "reisen_lockon"
+    },
+    {
+      "file": "assets/sfx/reisen_lockon_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump2.mp3",
+      "event_hint": "reisen_lockon"
+    },
+    {
+      "file": "assets/sfx/reisen_lockon_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "phaseJump3.mp3",
+      "event_hint": "reisen_lockon"
+    },
+    {
+      "file": "assets/sfx/reisen_launch_1.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser3.mp3",
+      "event_hint": "reisen_launch"
+    },
+    {
+      "file": "assets/sfx/reisen_launch_2.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser4.mp3",
+      "event_hint": "reisen_launch"
+    },
+    {
+      "file": "assets/sfx/reisen_launch_3.mp3",
+      "source_archive": "Digital_SFX_Set.zip",
+      "source_file": "laser5.mp3",
+      "event_hint": "reisen_launch"
+    },
+    {
+      "file": "assets/sfx/player_revive.mp3",
+      "source_archive": "Touhou-Shooter-SFX-Integration.zip",
+      "source_file": "assets/sfx/player_revive.mp3",
+      "event_hint": "player"
+    },
+    {
+      "file": "assets/sfx/wave_clear.ogg",
+      "source_archive": "Touhou-Shooter-SFX-Integration.zip",
+      "source_file": "assets/sfx/wave_clear.ogg",
+      "event_hint": "wave"
+    },
+    {
+      "file": "assets/sfx/victory.ogg",
+      "source_archive": "Touhou-Shooter-SFX-Integration.zip",
+      "source_file": "assets/sfx/victory.ogg",
+      "event_hint": "victory"
+    }
+  ]
+}

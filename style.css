@@ -1,0 +1,1114 @@
+/* ─── RESET ───────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ─── BODY ────────────────────────────────────────────────── */
+body {
+  background: #0d0d0d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;   /* dvh = accounts for mobile browser chrome */
+  width: 100dvw;
+  overflow: hidden;     /* no scroll bars; layout.js handles overflow by scaling */
+  font-family: monospace;
+  color: #eee;
+  gap: 8px;
+}
+
+/* ─── GAME FRAME ──────────────────────────────────────────── */
+.Gameframe {
+  position: relative;
+
+  width: 600px;
+  height: 400px;
+
+  border: 2px solid #444;
+
+  background: #080914;
+
+  overflow: hidden;
+  flex-shrink: 0;
+
+  box-shadow:
+    inset 0 0 40px rgba(0,0,0,0.45),
+    0 0 12px rgba(0,0,0,0.8);
+}
+
+#game-background {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Full-control mode: frame is fixed-positioned by layout.js */
+.gameframe--fullcontrol {
+  border-color: transparent;  /* hide border when fullscreen */
+}
+
+.character,
+.enemy {
+  position: absolute;
+  z-index: 3;
+}
+
+.user-bullet,
+.enemy-bullet {
+  position: absolute;
+  z-index: 1;
+}
+
+.cloud-layer {
+  position: absolute;
+  inset: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  z-index: 2;
+}
+
+/* ─── BOMB SEQUENCE ───────────────────────────────────────────────────────
+   White flash + per-character cut-in video sit above every gameplay element
+   (enemies/bullets/character are z-index 1-3), but below the menu overlay
+   (z-index 1000+), since the pause/settings shortcuts are hidden for the
+   duration of the sequence anyway. */
+#bomb-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  transition: opacity 120ms ease;
+}
+#bomb-flash.active { opacity: 1; }
+
+#bomb-cutin,
+#marisa-bomb-cutin,
+#yukari-bomb-cutin,
+#youmu-bomb-cutin,
+#reisen-bomb-cutin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  z-index: 190;
+  display: none;
+}
+#bomb-cutin.active,
+#marisa-bomb-cutin.active,
+#yukari-bomb-cutin.active,
+#youmu-bomb-cutin.active,
+#reisen-bomb-cutin.active { display: block; }
+
+.talisman {
+  position: absolute;
+  pointer-events: none;
+  z-index: 195;
+}
+
+@keyframes talismanCharge {
+  0%, 100% { filter: drop-shadow(0 0 2px #fff) brightness(1); }
+  50%      { filter: drop-shadow(0 0 16px #fff) brightness(1.9); }
+}
+.talisman--charging {
+  animation: talismanCharge 0.18s ease-in-out infinite;
+}
+
+@keyframes talismanBurst {
+  0%   { transform: scale(1);   opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.talisman--burst {
+  animation: talismanBurst 0.22s ease-out forwards;
+}
+
+/* Marisa "Master Spark" — a dedicated beam, not her bullet texture. Width/
+   height/position are set in script.js per-fire; these rules just handle
+   the look (a bright core fading to color at the edges) and visibility. */
+/* ── MARISA MASTER SPARK ───────────────────────────────────────────── */
+
+#marisa-beam {
+  position: absolute;
+  height: 0;
+  width: 0;
+  pointer-events: none;
+  z-index: 195;
+  display: none;
+
+  /*
+   * The beam is anchored at its center.
+   * clip-path gives Master Spark its characteristic
+   * broad-to-narrow triangular/conical silhouette.
+   */
+  background:
+    linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 245, 0.95) 4%,
+      #ffffff 10%,
+      #fff8c7 25%,
+      #ffd84a 52%,
+      #ffb800 78%,
+      rgba(255, 184, 0, 0.35) 94%,
+      rgba(255, 184, 0, 0) 100%
+    );
+
+  /*
+   * Bright white/yellow center with a golden outer glow.
+   */
+  box-shadow:
+    0 0 18px 6px rgba(255, 255, 220, 0.9),
+    0 0 45px 14px rgba(255, 220, 70, 0.75),
+    0 0 90px 28px rgba(255, 180, 0, 0.4);
+
+  /*
+   * Instead of a flat rectangle:
+   * wide around the firing point → gradually narrows.
+   */
+  clip-path: polygon(
+    0% 50%,
+    5% 18%,
+    22% 8%,
+    50% 3%,
+    78% 8%,
+    95% 20%,
+    100% 50%,
+    95% 80%,
+    78% 92%,
+    50% 97%,
+    22% 92%,
+    5% 82%
+  );
+
+  mix-blend-mode: screen;
+}
+
+#marisa-beam.active {
+  display: block;
+}
+
+
+/* ── MARISA MASTER SPARK CHARGE ──────────────────────────────────── */
+
+#marisa-charge {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 195;
+  display: none;
+
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    #fffef0 20%,
+    #fff3a3 42%,
+    #ffd43b 62%,
+    rgba(255, 190, 0, 0.55) 78%,
+    rgba(255, 170, 0, 0) 100%
+  );
+
+  box-shadow:
+    0 0 14px 5px rgba(255, 255, 230, 0.95),
+    0 0 30px 10px rgba(255, 220, 70, 0.8),
+    0 0 55px 18px rgba(255, 180, 0, 0.45);
+}
+
+@keyframes marisaChargeSpark {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.35;
+  }
+
+  55% {
+    transform: scale(1.15);
+    opacity: 0.9;
+  }
+
+  80% {
+    transform: scale(1.4);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.65);
+    opacity: 0.9;
+  }
+}
+
+#marisa-charge.active {
+  display: block;
+  animation: marisaChargeSpark 0.4s ease-in-out forwards;
+}
+
+/* ── YUKARI EYE MANIFESTATION ─────────────────────────────────────── */
+/* Two-sprite creature (closed/open) — see runYukariBombSequence() in
+   script.js. Same bomb-effect layer as the talismans/beam (z-index 195).
+   Scale/opacity are animated from JS via inline transitions; this just
+   handles the sprite rendering itself. */
+.yukari-eye {
+  position: absolute;
+  pointer-events: none;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+/* Rear eye is below the enemy (enemy = z-index 3), while the front eye is
+   above it. This creates the actual occlusion/overlap instead of putting one
+   eye permanently on top of everything. */
+.yukari-eye--back {
+  z-index: 2;
+}
+
+.yukari-eye--front {
+  z-index: 4;
+}
+
+/* ── YOUMU ULTIMATE SLASH ──────────────────────────────────────────── */
+/* Dedicated effect element — see runYoumuBombSequence() in script.js.
+   Deliberately independent of the normal .bullet/state.playerBullets
+   rendering path. Same bomb-effect layer (z-index 195) as the other
+   ultimates' visuals.
+
+   The rotation is baked into every animation keyframe (via the
+   --slash-rot custom property) because a CSS animation's `transform`
+   replaces the element's inline transform for its duration — without
+   this, the slash's rotation would be lost the moment the scale
+   animation started. */
+.youmu-ultimate-slash {
+  position: absolute;
+  pointer-events: none;
+  z-index: 195;
+}
+
+.youmu-ultimate-slash--anim {
+  animation: youmuSlashCut var(--slash-life, 180ms) ease-out forwards;
+}
+
+@keyframes youmuSlashCut {
+  0%   { transform: rotate(var(--slash-rot, 0deg)) scale(0.5); opacity: 0; }
+  25%  { transform: rotate(var(--slash-rot, 0deg)) scale(var(--slash-peak, 1.15)); opacity: 1; }
+  100% { transform: rotate(var(--slash-rot, 0deg)) scale(0.9); opacity: 0; }
+}
+
+/* The final, dominant slash — same animation, just visually heavier. */
+.youmu-ultimate-slash--final {
+  z-index: 196;
+  filter: drop-shadow(0 0 14px #eaffff) drop-shadow(0 0 28px #9fe8ff) brightness(1.3);
+}
+
+/* ── REISEN EXECUTION BULLET ──────────────────────────────────────── */
+/* Dedicated element — see runReisenBombSequence() in script.js. No existing
+   texture to reuse for this one, so it's drawn directly with CSS: a small
+   dart shape (clip-path) pointing along its own local +X axis, with a
+   box-shadow glow/trail offset to the -X side so it correctly trails
+   "behind" once the whole element is rotated via transform to face its
+   target — position/rotation/scale are all set from JS per bullet. */
+.reisen-ultimate-bullet {
+  position: absolute;
+  pointer-events: none;
+  z-index: 195;
+  background: radial-gradient(circle at 65% 50%, #fff 0%, #ffd9d9 20%, #ff2b2b 55%, #900000 100%);
+  clip-path: polygon(100% 50%, 55% 15%, 20% 50%, 55% 85%);
+  box-shadow:
+    -14px 0 12px 1px rgba(255, 30, 30, 0.55),
+    0 0 6px 2px rgba(255, 160, 160, 0.85);
+}
+
+@keyframes reisenLockPulse {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.7); }
+}
+.reisen-ultimate-bullet--locked {
+  animation: reisenLockPulse 0.22s ease-in-out infinite;
+}
+
+@keyframes reisenImpactBurst {
+  0%   { transform: scale(1);   opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.reisen-ultimate-bullet--impact {
+  animation: reisenImpactBurst 0.18s ease-out forwards;
+}
+
+.cloud {
+  position: absolute;
+
+  opacity: 0.35;
+
+  filter: blur(0px);
+
+  animation: drift linear infinite;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-900px);
+  }
+}
+
+/* ── REISEN TARGET LOCK ─────────────────────────────────────────── */
+
+.reisen-lock-vfx {
+  position: absolute;
+  pointer-events: none;
+  z-index: 194;
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+
+  filter:
+    drop-shadow(0 0 5px rgba(255, 30, 30, 0.9))
+    drop-shadow(0 0 12px rgba(255, 30, 30, 0.55));
+
+  opacity: 0;
+  transform: scale(0.65);
+
+  animation: reisenLockAppear 120ms ease-out forwards;
+}
+
+@keyframes reisenLockAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ─── PLAYER ──────────────────────────────────────────────── */
+.character {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: #4af;
+  border-radius: 4px;
+  box-shadow: 0 0 8px #4af, 0 0 16px rgba(68,170,255,0.4);
+  display: none; /* shown by script.js initGame() once a run actually starts */
+}
+
+/* ─── ENEMY ───────────────────────────────────────────────── */
+.enemy {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ─── BOSS HP BAR ─────────────────────────────────────────── */
+#bossbar {
+  width: 600px;
+  margin-bottom: 4px;
+  font-family: monospace;
+}
+
+#bossbar-name {
+  font-size: 13px;
+  color: #ffbbdd;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+  text-align: center;
+}
+
+#bossbar-track {
+  width: 100%;
+  height: 8px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#bossbar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff4488, #ff99cc);
+  transform-origin: left;
+  transition: width 0.15s;
+}
+
+#bossbar-phase {
+  font-size: 11px;
+  color: #ff6699;
+  text-align: right;
+  margin-top: 2px;
+  letter-spacing: 1px;
+  min-height: 14px;
+}
+
+/* ─── BULLETS ─────────────────────────────────────────────── */
+.user-bullet {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4af;
+}
+
+.enemy-bullet {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f55;
+}
+
+/* ─── TRACKPAD — OUTSIDE MODE (default) ──────────────────── */
+.mousetrackpad {
+  position: relative;   /* needed for ::after to anchor */
+}
+
+.mousetrackpad::after {
+  content: 'MOVE HERE';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: bold 48px monospace;
+  letter-spacing: 8px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* ─── TRACKPAD — INSIDE MODE ──────────────────────────────── */
+/* When TRACKPAD_INSIDE = true, layout.js adds this class.
+   The trackpad becomes a transparent overlay on the game frame.
+   pointer-events: none so it doesn't block game UI buttons —
+   instead the gameframe itself handles input (see layout.js).  */
+.trackpad--inside {
+  position: fixed;        /* layout.js positions it exactly over the frame */
+  background: transparent;
+  border: none;
+  cursor: crosshair;
+  z-index: 10;
+  /* Re-enable pointer events for mouse/touch movement tracking */
+  pointer-events: all;
+}
+
+/* ─── HUD ─────────────────────────────────────────────────── */
+.data {
+  width: 600px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #ddd;
+  border-top: 1px solid #2a2a2a;
+  padding-top: 4px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  /* In inside mode, layout.js repositions this to fixed bottom */
+}
+
+.data .hud-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  vertical-align: -3px;
+  margin: 0 1px;
+  display: inline-block;
+  image-rendering: auto;
+}
+
+/* ─── MENU MODE ───────────────────────────────────────────── */
+/* menu.js toggles this class on <body> whenever the pre-game menu flow
+   (as opposed to live gameplay) is active, so the HUD/trackpad never
+   linger behind or beside the menu overlay. */
+body.dg-menu-mode .mousetrackpad,
+body.dg-menu-mode .data {
+  display: none;
+}
+
+/* ─── RESPONSIVE BREAKPOINTS ─────────────────────────────── */
+/* These handle cases where layout.js hasn't run yet or JS is off.
+   layout.js takes over at runtime and applies precise pixel scaling. */
+
+/* Narrow mobile — portrait phones */
+@media (max-width: 400px) {
+  .Gameframe    { width: 100vw; height: calc(100vw * 2/3); }
+  .mousetrackpad { width: 100vw; height: calc(100vw / 3); }
+  .data          { width: 100vw; font-size: 11px; }
+}
+
+/* Wide mobile / small tablet — landscape phones */
+@media (min-width: 401px) and (max-width: 700px) {
+  .Gameframe    { width: 100vw; height: calc(100vw * 2/3); }
+  .mousetrackpad { width: 100vw; height: calc(100vw / 3); }
+  .data          { width: 100vw; font-size: 12px; }
+}
+
+/* Tablet portrait — layout.js precision kicks in above this */
+@media (min-width: 701px) and (max-width: 900px) {
+  .Gameframe    { width: 600px; height: 400px; }
+  .mousetrackpad { width: 600px; height: 200px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MENU SYSTEM (menu.js) — startup / lobby / mode / character /
+   settings / pause screens.
+
+   Deliberately independent from .Gameframe and layout.js: this is a
+   fixed, full-viewport overlay with its own simple responsive sizing,
+   so it can never be scaled, clipped, or repositioned by whatever
+   layout.js is doing with the game frame (and vice versa).
+   ═══════════════════════════════════════════════════════════ */
+
+#menu-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(20,14,26,0.82) 0%, rgba(4,4,8,0.94) 100%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  font-family: monospace;
+}
+#menu-overlay.active { display: flex; }
+
+@keyframes menuScreenIn {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.menu-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(88vw, 360px);
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #16121e 0%, #0c0a12 100%);
+  border: 1px solid #3a3348;
+  border-radius: 16px;
+  padding: 28px 22px;
+  color: #eee;
+  text-align: center;
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.6),
+    0 0 0 1px rgba(255,255,255,0.03) inset,
+    0 1px 0 rgba(255,255,255,0.06) inset;
+}
+.menu-screen.active {
+  display: flex;
+  animation: menuScreenIn 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-title {
+  font-size: 20px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  background: linear-gradient(180deg, #ffe9a8 0%, #ffcc44 55%, #e8a415 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 204, 68, 0.35));
+  margin-bottom: 2px;
+  position: relative;
+  padding-bottom: 10px;
+}
+.menu-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffcc44, transparent);
+  opacity: 0.7;
+}
+
+.menu-title--image {
+  width: min(100%, 250px);
+  height: auto;
+  max-height: 104px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  padding-bottom: 0;
+  background: none;
+  filter: drop-shadow(0 0 10px rgba(255, 204, 68, 0.22));
+  image-rendering: auto;
+}
+.menu-title--image::after { display: none; }
+
+.menu-note {
+  color: #999;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.menu-hint {
+  display: none;
+  color: #ff9a9a;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  max-width: 240px;
+  line-height: 1.4;
+  margin-top: -4px;
+}
+.menu-hint.active { display: block; }
+
+/* stacked menu buttons */
+.menu-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 220px;
+}
+
+.menu-btn {
+  font-family: monospace;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #eee;
+  background: linear-gradient(180deg, #232030 0%, #17151f 100%);
+  border: 1px solid #423c54;
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.04) inset;
+  transition: border-color 0.15s, color 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+.menu-btn:hover   {
+  border-color: #4af;
+  color: #7fd4ff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(68,170,255,0.18), 0 1px 0 rgba(255,255,255,0.06) inset;
+}
+.menu-btn:active  { transform: translateY(1px); box-shadow: none; }
+
+.menu-btn--accent {
+  border-color: #ffcc44;
+  color: #ffcc44;
+  background: linear-gradient(180deg, #2c2410 0%, #1c1710 100%);
+}
+.menu-btn--accent:hover { color: #ffe9a8; box-shadow: 0 4px 12px rgba(255,204,68,0.25); }
+
+.menu-btn--danger { border-color: #ff5566; color: #ff8899; }
+.menu-btn--danger:hover { background: #2a1010; box-shadow: 0 4px 10px rgba(255,85,102,0.2); }
+
+.menu-btn--ghost {
+  background: transparent;
+  border-color: #3a3448;
+  color: #9a94ac;
+  box-shadow: none;
+}
+.menu-btn--ghost:hover { border-color: #6a6480; color: #cfc9de; box-shadow: none; }
+
+.menu-btn--small {
+  font-size: 11px;
+  padding: 8px 14px;
+  letter-spacing: 1.5px;
+}
+
+.menu-btn--disabled,
+.menu-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* return / back button, present on every page */
+.menu-return {
+  margin-top: 10px;
+  font-family: monospace;
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #888;
+  background: transparent;
+  border: 1px solid #444;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.menu-return:hover { color: #eee; border-color: #888; }
+
+/* persistent bottom-right settings/pause shortcut — fixed to the
+   viewport, independent of both the overlay and the game frame */
+.menu-shortcut {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 2px solid #555;
+  color: #ccc;
+  font-size: 13px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  z-index: 1001;
+  padding: 0;
+}
+.menu-shortcut .shortcut-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  image-rendering: auto;
+}
+.menu-shortcut .shortcut-icon--bomb {
+  width: 22px;
+  height: 22px;
+}
+.menu-shortcut .bomb-count {
+  font: bold 10px monospace;
+  color: #eee;
+  line-height: 1;
+  pointer-events: none;
+}
+.menu-shortcut:hover { border-color: #4af; color: #4af; }
+
+.menu-shortcut--left {
+  right: auto;
+  left: 16px;
+  font-size: 15px;
+}
+.menu-shortcut--left:hover { border-color: #ffaa33; color: #ffaa33; }
+.menu-shortcut:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* character preview — startup screen: no visible container/box, just
+   the character art (or fallback letter) floating cleanly */
+.char-preview-wrap {
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #fff;
+  overflow: hidden;
+}
+.char-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* characters screen: a subtle frame helps read it as a selection UI */
+.char-preview-wrap--large {
+  width: 96px;
+  height: 96px;
+  font-size: 34px;
+  border: 2px solid #333;
+}
+
+.char-select-name {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #4af;
+  margin-top: -6px;
+}
+
+.char-thumb-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+.char-thumb {
+  width: 48px;
+  height: 58px;
+  background: #151515;
+  border: 2px solid #444;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px;
+  color: #888;
+}
+.char-thumb:hover { border-color: #4af; }
+.char-thumb--selected {
+  border-color: #ffcc44;
+  color: #ffcc44;
+  box-shadow: 0 0 6px rgba(255, 204, 68, 0.5);
+}
+
+.char-thumb-imgwrap {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+}
+.char-thumb-imgwrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.char-thumb-label { font-size: 8px; letter-spacing: 0.5px; }
+
+/* settings screen */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 260px;
+}
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #bbb;
+  text-align: left;
+}
+.settings-slider { width: 100%; accent-color: #4af; }
+
+.settings-group-label {
+  font-size: 9.5px;
+  letter-spacing: 2px;
+  color: #7a7488;
+  text-align: left;
+  margin: 6px 0 -2px;
+}
+.settings-group-label:first-child { margin-top: 0; }
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  color: #ccc;
+  text-align: left;
+  padding: 6px 0;
+}
+.settings-hint {
+  display: block;
+  font-style: normal;
+  font-size: 9px;
+  color: #7a7488;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
+
+/* Toggle switch — hides the native checkbox, styles a sliding pill instead */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 21px;
+  flex-shrink: 0;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: #2a2635;
+  border: 1px solid #423c54;
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.switch-track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #8a8398;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
+}
+.switch input:checked ~ .switch-track {
+  background: #2f4a2c;
+  border-color: #4caf50;
+}
+.switch input:checked ~ .switch-track::before {
+  transform: translateX(17px);
+  background: #7cff7c;
+}
+
+.settings-link {
+  color: #4af;
+  font-size: 12px;
+  text-decoration: none;
+  border-bottom: 1px dashed #4af;
+}
+.settings-link:hover { color: #8cf; }
+
+.settings-version { font-size: 11px; color: #888; }
+.settings-version summary { cursor: pointer; }
+
+.settings-credit {
+  font-size: 11px;
+  color: #666;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* about / credits screen */
+.about-content {
+  width: 100%;
+  max-width: 280px;
+  text-align: left;
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.about-section-title {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #ffcc44;
+  margin: 12px 0 4px;
+}
+.about-section-title:first-child { margin-top: 0; }
+.about-text {
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: #bbb;
+  margin: 0;
+}
+.about-credit-list {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: #bbb;
+}
+
+/* FPS / run timer readout */
+#perf-overlay {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  color: rgba(255,255,255,0.65);
+  background: rgba(0,0,0,0.35);
+  padding: 3px 7px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v1.1 additions — FX layer, hitbox core, boot screen, safety UI, endless UI
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* — FX layer (fx.js) — */
+#fx-canvas { position:absolute; left:0; top:0; width:600px; height:400px; pointer-events:none; z-index:60; }
+#fx-vignette { position:absolute; inset:0; pointer-events:none; z-index:61; opacity:0; border-radius:inherit; }
+.Gameframe.fx-lowhp #fx-vignette { opacity:1; box-shadow:inset 0 0 60px 14px rgba(255,0,0,.35); animation:fx-heartbeat 1.1s ease-in-out infinite; }
+@keyframes fx-heartbeat { 0%,100% { opacity:.25; } 18% { opacity:1; } 36% { opacity:.35; } }
+#fx-bars { position:absolute; inset:0; pointer-events:none; z-index:62; }
+#fx-bars i { position:absolute; left:0; right:0; height:0; background:#000; transition:height .25s ease-out; }
+#fx-bars i:first-child { top:0; } #fx-bars i:last-child { bottom:0; }
+#fx-bars.on i { height:46px; }
+#fx-banner { position:absolute; inset:0; pointer-events:none; z-index:63; overflow:hidden; }
+.fx-banner-item { position:absolute; left:0; right:0; text-align:center; color:#fff; text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 0 #000; animation:fx-banner var(--fx-ms,1500ms) ease-out forwards; }
+.fx-banner-item b { display:block; letter-spacing:6px; font-weight:800; }
+.fx-banner-item small { display:block; margin-top:4px; letter-spacing:3px; opacity:.85; }
+.fx-banner--wave  { top:34%; } .fx-banner--wave b { font-size:28px; }
+.fx-banner--clear { top:38%; color:#9dffc4; } .fx-banner--clear b { font-size:36px; }
+.fx-banner--warning { top:36%; color:#ff5a5a; animation-name:fx-warning; background:linear-gradient(90deg,transparent,rgba(120,0,0,.55),transparent); padding:10px 0; }
+.fx-banner--warning b { font-size:40px; }
+.fx-banner--spell { top:auto; bottom:64px; text-align:right; padding-right:18px; color:#ffe9a8; animation-name:fx-spell; }
+.fx-banner--spell b { font-size:22px; letter-spacing:2px; font-style:italic; }
+.fx-banner--count { top:32%; } .fx-banner--count b { font-size:64px; }
+@keyframes fx-banner { 0% { opacity:0; transform:translateY(10px) scale(1.25); } 15% { opacity:1; transform:none; } 80% { opacity:1; } 100% { opacity:0; transform:translateY(-8px); } }
+@keyframes fx-warning { 0%,100% { opacity:0; } 10%,30%,50%,70% { opacity:1; } 20%,40%,60% { opacity:.25; } 85% { opacity:1; } }
+@keyframes fx-spell { 0% { opacity:0; transform:translateX(120px); } 14% { opacity:1; transform:none; } 85% { opacity:1; } 100% { opacity:0; transform:translateX(-30px); } }
+
+/* — Player hitbox core + i-frames — */
+.player-core { position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
+  background:radial-gradient(circle,#fff 0 35%,rgba(255,70,90,.95) 40% 100%); box-shadow:0 0 6px 2px rgba(255,80,100,.7); pointer-events:none; }
+body.no-core .player-core { display:none; }
+.character.invuln { animation:fx-blink .16s steps(2,end) infinite; }
+@keyframes fx-blink { 0% { opacity:1; } 100% { opacity:.35; } }
+
+/* — Boot screen — */
+#boot-screen { position:fixed; inset:0; z-index:5000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  padding:24px; background:radial-gradient(ellipse at 50% 30%,#1a1030 0%,#07050f 70%); color:#eee; text-align:center; transition:opacity .6s ease; font-family:inherit; }
+#boot-screen.done { opacity:0; pointer-events:none; }
+.boot-title { max-width:min(70vw,360px); max-height:26vh; object-fit:contain; }
+.boot-head { margin:8px 0 0; letter-spacing:3px; font-size:.95rem; }
+.boot-track { width:min(80vw,420px); height:12px; border-radius:8px; background:rgba(255,255,255,.12); overflow:hidden; }
+#boot-bar { height:100%; width:0; border-radius:8px; background:linear-gradient(90deg,#ff5a78,#ffd24a,#7ff0e0); transition:width .15s linear; }
+.boot-row { display:flex; justify-content:space-between; width:min(80vw,420px); font-size:.8rem; opacity:.85; }
+.boot-file { margin:0; font-size:.72rem; opacity:.6; min-height:1em; word-break:break-all; max-width:min(86vw,460px); }
+.boot-note { margin:0; font-size:.8rem; color:#ffd27a; min-height:1em; }
+.boot-actions { display:flex; gap:10px; }
+.boot-actions [hidden] { display:none; }
+.boot-tip { margin:10px 0 0; font-size:.78rem; opacity:.7; max-width:min(86vw,440px); min-height:2.4em; }
+
+/* — Safety UI — */
+#guard-toast { position:fixed; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); transform:translate(-50%,20px); opacity:0; z-index:4000; pointer-events:none;
+  background:rgba(20,16,30,.92); color:#fff; padding:8px 16px; border-radius:20px; font-size:.78rem; border:1px solid rgba(255,255,255,.2); transition:all .25s; max-width:90vw; text-align:center; }
+#guard-toast.show { opacity:1; transform:translate(-50%,0); }
+#guard-dialog { position:fixed; inset:0; z-index:4500; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.72); padding:16px; }
+.guard-card { background:#17121f; color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:20px; max-width:380px; text-align:center; }
+.guard-card h3 { margin:0 0 8px; } .guard-card p { margin:0 0 14px; font-size:.85rem; opacity:.85; }
+.guard-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+
+/* — Endless / settings bits — */
+.menu-scoreline { margin:0 0 10px; font-size:.82rem; letter-spacing:1.5px; color:#ffe9a8; text-align:center; }
+.settings-select { background:rgba(255,255,255,.1); color:inherit; border:1px solid rgba(255,255,255,.3); border-radius:6px; padding:4px 8px; font:inherit; }

@@ -1,0 +1,49 @@
+{
+  "pack": "Touhou Shooter Voice Integration V1",
+  "source_baseline": {
+    "index": "index.html",
+    "script": "script.js",
+    "menu": "menu.js",
+    "layout": "layout.js",
+    "style": "style.css"
+  },
+  "voices_root": "assets/voices/",
+  "behavior": {
+    "cutin": "Start matching *_ult_cutin.wav when corresponding cut-in MP4 starts playing.",
+    "attack": "Start matching *_ult_attack.wav at character-specific attack event after cut-in ends.",
+    "volume": "Existing voice volume setting; global mute respected.",
+    "overlap": "Previous active voice stops before a new ultimate voice starts."
+  },
+  "events": [
+    {
+      "character": "Reimu",
+      "cutin": "reimu_ult_cutin.wav",
+      "attack": "reimu_ult_attack.wav",
+      "attack_cue": "lead talisman begins moving"
+    },
+    {
+      "character": "Marisa",
+      "cutin": "marisa_ult_cutin.wav",
+      "attack": "marisa_ult_attack.wav",
+      "attack_cue": "beam release after 400 ms charge"
+    },
+    {
+      "character": "Yukari",
+      "cutin": "yukari_ult_cutin.wav",
+      "attack": "yukari_ult_attack.wav",
+      "attack_cue": "front eye opens"
+    },
+    {
+      "character": "Youmu",
+      "cutin": "youmu_ult_cutin.wav",
+      "attack": "youmu_ult_attack.wav",
+      "attack_cue": "slash barrage begins"
+    },
+    {
+      "character": "Reisen",
+      "cutin": "reisen_ult_cutin.wav",
+      "attack": "reisen_ult_attack.wav",
+      "attack_cue": "execution bullets launch"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+Project plan:
+— pre-Lobby
+1. A start button without style. only pixel don't style of the start button but with little animation.
+2. A previous character on the middle the screen or above the start button.
+3. The game title for the web with creator under the text.
+4. A menu that displayed on the bottom right of the screen for the setting of: Volume(slider: background music and SFX), change log(button: the log will be based from the md file), and credits(text).
+
+— In game lobby
+1. Play button to transition again on to choose: Story Mode or Endless mode.
+2. The highest score text and last score text above the chosen character.
+3. Characters button that will transition on the characters choosing page.
+
+— The play page
+1. A two button that user will decide: Challange or Story.
+2. Each chosen mode will start the game by transition of character fly to off camera to the right.
+
+— The game
+1. A game of user mouse based. The chose characters will shooting automatically while user will dodge enemies and enemies bullets.
+2. The characters shoot ability is based of each different characters.
+3. The characters have 3 hearts to live and when every hearts is gone they're dies, also indicator for hitten bullets which will be 5 barriers and if every Barriers is gone then one heart is gone.
+3. The story mode has ending to fight a boss: Yuyuko Saigyouji.
+4. Once the game finished, a auto scrolling with optional skip button then page will appear once the game ended Which tells a text description of my journey of making this game.
+
+— The characters
+1. There will be 5 characters available. (Reimu, Marisa, Yukari, Youmu, and Reisen)
+2. Each character will have their own special 'shooting'. Reimu with rapid ying yang orbs, Marisa with colorful rapid orbs, Yukari with square style bullets, Youmu with slashes, and Reisen with laser.
+3. Each character bullet will have their own dmg, speed, and range. Also each character may have some special adjustment like de buff or buff.
+
+— The enemies
+1. The enemies included in this will be: evil fairies(10), evil spirits(10), and evil youkai(5)
+
+— The endless mode
+1. A mode where the score will increased each time but ended once the user died yet recorded to the in game lobby.
+2. The game will be faster continuously each time in this mode for harder experience once higher score.
+3. The enemies could repeated yet there will no boss.
+4. Also if the new score is not exceed the highest score then it will be the lastest score ever done by user.
+
+— Background and off-screen things.
+The background theme will take the Yuyuko place, in the night at the sky.
+There will be 3 different bgm that will be created originally from me.
+The background won't be static but animated and looped perfectly.
+The characters, enemies, and boss will be animated by me too, drawn by me too, and designed by me too. Death animation, idle animation, and some more.
+The fonts will be universally a pixel style.
+The game is also will be based on pixel-art.
+Everything in this game will be pixel-art.
+Assets such as SFX and textures will also be drawn by myself.
+Menu will always appear every pages but won't be in the gameplay frame to not disturb the user. Also menu in the gameplay will added: Resume and exit while stop the game in background when the menu is opened.
